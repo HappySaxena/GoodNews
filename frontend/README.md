@@ -4,6 +4,8 @@
 
 ## Run locally
 
+Use the original GoodNews workspace with its local frozen artifacts for an immediate run. A GitHub clone contains source and aggregate reports but excludes restricted MIND data and trained artifacts; prepare those locally before starting the backend.
+
 From the repository root, in terminal one:
 
 ```powershell

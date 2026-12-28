@@ -156,6 +156,8 @@ Anonymous HttpOnly cookie sessions and click histories persist in local SQLite w
 
 GoodNews — **Personalized Neural News Discovery** — now has a local React, Vite and TypeScript interface with the tagline **Discover what matters to you.** Start the backend and frontend in separate terminals:
 
+The GitHub repository contains source code, notebooks and aggregate reports. Restricted MIND archives, generated tables, fitted model artifacts, live SQLite files and article-content screenshots stay in the original local workspace. A fresh clone needs licensed MIND data and regenerated frozen artifacts before the recommendation API can become ready. Use this workspace for an immediate local check, or follow the earlier phase instructions to rebuild artifacts from your own permitted MIND copy.
+
 ```powershell
 python -m pip install -e ".[backend]"
 python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
