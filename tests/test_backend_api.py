@@ -93,3 +93,41 @@ def test_missing_artifacts_fail_readiness(tmp_path):
     with TestClient(app) as client:
         assert client.get("/health").status_code == 503
         assert client.get("/api/feed").status_code == 503
+
+
+def test_synthetic_demo_has_no_research_artifacts(tmp_path):
+    app = create_app(Settings(tmp_path, tmp_path / "demo.sqlite", synthetic_demo=True))
+    with TestClient(app) as demo:
+        assert demo.get("/health/ready").json()["catalogue_size"] == 30
+        assert demo.get("/health/live").json() == {"alive": True}
+        session = demo.get("/api/session").json()
+        assert session["historical_research_data"] is False
+        feed = demo.get("/api/feed").json()
+        assert feed["historical_research_data"] is False
+        assert feed["candidate_count"] == 30 and len(feed["articles"]) == 20
+        assert all(article["selected_by"] == "synthetic_rule" for article in feed["articles"])
+        assert all(article["url"] is None for article in feed["articles"])
+        first = feed["articles"][0]
+        event = {"impression_id": feed["impression_id"], "article_id": first["article_id"],
+                 "event_id": str(uuid4()), "event_type": "click"}
+        assert demo.post("/api/events", json=event).json()["status"] == "recorded"
+        assert demo.get("/api/history").json()["count"] == 1
+        assert demo.get("/api/analytics").json()["offline_full_test_logged"]["ranking"] == []
+
+
+def test_allowed_client_networks_are_validated(monkeypatch):
+    monkeypatch.setenv("GOODNEWS_ALLOWED_CLIENT_CIDRS", "127.0.0.0/8,172.28.50.0/24")
+    assert Settings.from_env().allowed_client_cidrs[-1] == "172.28.50.0/24"
+    monkeypatch.setenv("GOODNEWS_ALLOWED_CLIENT_CIDRS", "not-a-network")
+    with pytest.raises(ValueError):
+        Settings.from_env()
+
+
+def test_proxy_peer_allowlist_ignores_forwarded_headers(tmp_path):
+    settings = Settings(tmp_path, tmp_path / "proxy.sqlite", synthetic_demo=True,
+                        allowed_client_cidrs=("127.0.0.0/8", "172.28.51.0/24"))
+    app = create_app(settings)
+    with TestClient(app, client=("172.28.51.4", 12345)) as trusted:
+        assert trusted.get("/health/ready").status_code == 200
+    with TestClient(app, client=("172.28.52.4", 12345)) as outsider:
+        assert outsider.get("/health/ready", headers={"X-Forwarded-For": "127.0.0.1"}).status_code == 403

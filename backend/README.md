@@ -1,6 +1,6 @@
 # GoodNews local research API
 
-This service reads the frozen Phase 7 artifacts and historical MIND research catalogue. It does not fetch live news, retrain models, or use live events as offline training data. Keep it on a local machine; the app rejects non-loopback clients and the documented command binds to loopback.
+This service reads the frozen Phase 7 artifacts and historical MIND research catalogue. It does not fetch live news, retrain models, or use live events as offline training data. Keep it on a local machine. The default API accepts loopback clients; the Docker Compose configuration explicitly allows only its private proxy subnet and publishes no backend port.
 
 ## Start
 
@@ -22,6 +22,10 @@ Environment variables:
 | `SESSION_TTL_DAYS` | `30` | Rolling inactivity expiry, enforced by SQLite-backed API |
 | `GOODNEWS_COOKIE_SECURE` | `false` | Set `true` when serving through local HTTPS; keep false for local HTTP |
 | `GOODNEWS_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated browser origins; credentials allowed only for listed origins |
+| `GOODNEWS_ALLOWED_CLIENT_CIDRS` | `127.0.0.0/8,::1/128` | Socket peer networks allowed to call the API; Compose adds its fixed internal proxy subnet |
+| `GOODNEWS_SYNTHETIC_DEMO` | `false` | Fictional, rule-based catalogue with no MIND files or model loading |
+
+The separate [synthetic Compose file](../compose.demo.yaml) mounts no research artifacts and returns `historical_research_data: false`; its version identifies deterministic rules rather than a trained model. The research [Compose file](../compose.yaml) mounts local licensed data read-only. See the [deployment guide](../docs/deployment.md).
 
 The anonymous session token is a cryptographically random, HttpOnly, SameSite=Lax cookie. It is not returned in JSON. Each valid request renews its expiry, and `/api/feed` or `/api/articles` creates a new session when the cookie is missing or expired. `POST /api/sessions` deliberately starts a new session. Valid clicks update only the requesting session's local history. Feed article IDs are **returned candidates**, not confirmed exposures; send explicit events when the user actually sees or clicks them. No unseen article receives a negative label. SQLite stores local live interactions separately from the offline dataset. `POST /api/preferences/reset` clears saved clicks, category choices, impressions and events for that anonymous session. Expired rows are removed at startup and as sessions are created.
 
@@ -40,6 +44,8 @@ The anonymous session token is a cryptographically random, HttpOnly, SameSite=La
 | `POST /api/preferences/reset` | Cookie optional | Cleared session history and categories |
 | `GET /api/analytics` | None | Explicitly separated full logged-test metrics, 2,048-impression sampled metrics, validation comparisons, FAISS benchmarks, local API benchmark and actual live counts |
 | `GET /health` | None | Readiness, catalogue size and versions |
+| `GET /health/live` | None | Process liveness independent of model readiness |
+| `GET /health/ready` | None | Explicit readiness alias for `/health` |
 
 Validation errors return 422; missing articles return 404; invalid or expired event sessions return 401; events for another session or unreturned articles return 403; conflicting event IDs return 409; unavailable frozen artifacts return 503. Unexpected errors return a sanitized 500. Responses include historical titles, abstracts when present, categories, subcategories and URLs only when present in the local dataset. LambdaMART scores are used for ordering and are never described as click probabilities.
 

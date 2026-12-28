@@ -1,6 +1,113 @@
 # GoodNews
 
-GoodNews is a modular personalized neural news recommendation research project. Phase 1A downloads, validates and converts the official MIND-small train and dev splits to Parquet. Later phases may add PyTorch ranking, FAISS retrieval, a FastAPI service and a React UI. The intended laptop target is an RTX 2050 with 4 GB VRAM; ingestion runs on CPU on Windows or Linux.
+**Personalized Neural News Discovery** · *Discover what matters to you.*
+
+GoodNews is a local research system for historical news recommendation. It combines popularity, TF–IDF content matching and a two-tower neural retriever; LambdaMART orders 500 candidates and MMR selects a diverse feed of 10 or 20. A FastAPI service and React site provide anonymous sessions, search, reading history and an offline evaluation dashboard. The catalogue contains historical MIND research metadata, **not live news**. No online CTR lift is claimed.
+
+![GoodNews synthetic desktop demonstration](docs/images/synthetic-demo-desktop.png)
+
+<details><summary>Mobile demonstration</summary>
+
+![GoodNews synthetic mobile demonstration](docs/images/synthetic-demo-mobile.png)
+
+</details>
+
+The screenshots use **fictional synthetic articles and deterministic rules**. The local research edition uses frozen trained models and licensed MIND metadata. No MIND article text or historical user identities are included in the screenshots or Git repository.
+
+## System at a glance
+
+```mermaid
+flowchart LR
+    A[Anonymous cookie session<br/>click history or chosen categories] --> R
+    R[Retrieval] --> P[Smoothed CTR<br/>70% quota]
+    R --> C[Weighted TF-IDF content<br/>20% quota]
+    R --> N[Two-tower user embedding<br/>FAISS FlatIP · 10% quota]
+    P --> M[Merge and deduplicate<br/>500 eligible candidates]
+    C --> M
+    N --> M
+    M --> F[Leakage-safe frozen features]
+    F --> L[LambdaMART relevance score]
+    L --> D[MMR λ = 0.85<br/>TF-IDF article similarity]
+    D --> O[10 or 20 article feed]
+    O --> E[Visible exposures and valid clicks<br/>anonymous SQLite session]
+    E --> A
+```
+
+The saved model and index hashes are checked at backend startup. Only actual visible exposures and valid clicks become live events; returned or unseen articles are never invented as feedback. The [architecture and final evaluation report](reports/final/phase_7_report.md) and [Phase 10 project report](reports/final_project_report.md) explain the exact frozen configuration.
+
+## Evaluation design and measured results
+
+MIND-small train impressions were sorted by timestamp into **125,572 temporal-training** and **31,393 validation** groups. The original MIND dev split was held out until the Phase 7 configuration was frozen, then used once for final evaluation. Ranking features and fitted text, category, SVD and neural parameters use temporal-training knowledge only. The final logged-candidate test evaluation covers **73,152 original impressions**; retrieval and generated-feed ablations use a **predeclared 2,048-impression sample**. These settings answer different questions and must not be read as one combined accuracy measure.
+
+| Model | Validation logged NDCG@10 | Held-out logged NDCG@10 |
+| --- | ---: | ---: |
+| Smoothed CTR | 0.305381 | 0.304145 |
+| Weighted content | 0.365705 | 0.392720 |
+| Logistic regression | 0.331407 | 0.323251 |
+| Pointwise LightGBM | 0.391491 | **0.411463** |
+| **Frozen LambdaMART** | **0.392117** | 0.408699 |
+
+LambdaMART was selected on validation NDCG@10 before test results. Pointwise LightGBM later scored higher on the held-out logged candidates; the frozen choice was not changed. The selected MMR policy raised logged-test intra-list diversity@10 from **0.988891 to 0.990861**, while NDCG@10 changed from **0.408699 to 0.408075**. On the fixed retrieval sample, all-positive Recall@500 was **0.033323** for the frozen multi-source system versus **0.058787** for weighted content alone; the 500 candidate list covers **56.10%** of the eligible catalogue across sampled impressions. [Full model tables](reports/final/phase_7_report.md) include MRR, AUC, probability metrics for pointwise models, coverage and eligibility denominators.
+
+| Fixed 2,048-impression generated-feed configuration | Observed-click Recall@10 | Recall@20 |
+| --- | ---: | ---: |
+| Frozen full system | 0.003772 | 0.007545 |
+| Popularity-only retrieval | 0 | 0 |
+| No content retrieval | 0.004401 | 0.006287 |
+| No neural retrieval | 0.004087 | 0.007545 |
+| Pointwise LightGBM in place of LambdaMART | **0.008174** | **0.016033** |
+| Relevance-only, without MMR | 0.004715 | 0.009117 |
+
+These are observed historical clicks, not complete relevance judgments for newly retrieved articles. The frozen system found 12 and 24 observed clicks at feed sizes 10 and 20. The ablations are diagnostic; no model was retuned on the test set.
+
+### Measured performance
+
+On an 8 physical core, 16.87 GB Windows machine, direct warm **real HTTP** requests for the complete 20 article API feed measured **93.2 / 121.8 / 180.9 ms p50/p95/p99** across 60 sequential cold-session requests. With 10 concurrent clients, the corresponding figures were **170.5 / 573.0 / 674.5 ms** across 40 requests; all completed. The backend process held about **757 MB RSS** after loading and **769 MB** after this benchmark. The single worker and model lock serialize model work under load. These local measurements do not establish production-scale capacity. [Benchmark JSON](reports/production/api_http_benchmark.json) and [methodology](reports/final_project_report.md) include counts and hardware. Earlier direct in-process frozen-pipeline p50/p95/p99 was **75.8 / 126.4 / 188.9 ms** on the fixed test sample; it excludes HTTP and server overhead.
+
+## Run locally
+
+Use Python 3.11 and Node 22. Restore your own licensed MIND archives under `data/raw/`, then follow the phase commands below to reproduce the frozen `artifacts/`, `data/processed/` and local aggregate reports. These files are intentionally absent from Git. With the artifacts already present:
+
+```powershell
+python -m pip install -e ".[backend,dev]"
+$env:PYTHONPATH=(Resolve-Path src).Path
+python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+In another terminal:
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open `http://127.0.0.1:5173`. The local API documentation is at `http://127.0.0.1:8000/docs`; `/health/live` checks the process and `/health/ready` checks the frozen artifacts. The [API contract](backend/README.md) lists all session, feed, article, event, history, reset and analytics routes. Use `npm` in shells that permit the PowerShell shim; `npm.cmd` works with the default restricted PowerShell policy.
+
+### Docker Compose preparation
+
+The research stack uses `compose.yaml`. It mounts local `artifacts/`, `data/processed/` and `reports/` read-only, stores anonymous sessions in a named volume, and binds the frontend to `127.0.0.1:8080` only. The backend is internal to the Compose network. The same-origin Nginx proxy forwards `/api`, `/health`, `/docs` and `/openapi.json`.
+
+```bash
+docker compose up --build -d
+docker compose ps
+curl http://127.0.0.1:8080/health/ready
+docker compose down
+```
+
+Open `http://127.0.0.1:8080` and `http://127.0.0.1:8080/docs`. To run a demonstration **without any MIND data or model artifacts**, use `docker compose -f compose.demo.yaml up --build -d` and open `http://127.0.0.1:8081`. Its fictional catalogue and rule-based feed are labelled throughout the app; its Insights page shows no model metrics. Docker startup still needs verification on a machine with a Docker engine; this Windows environment had neither Docker CLI nor an available engine. See [deployment preparation](docs/deployment.md) for paths, variables, checks and licensing limits.
+
+## API and privacy
+
+The backend exposes `POST /api/sessions`, `GET /api/feed`, `GET /api/articles`, `GET /api/articles/{article_id}`, `POST /api/events`, `GET /api/history`, `POST /api/preferences/reset`, `GET /api/analytics` and health routes. Anonymous session IDs are cryptographically random and stored in HttpOnly cookies with rolling 30-day backend expiration. SQLite records returned impression IDs separately from confirmed exposures and clicks; events are idempotent and session-bound. No historical MIND user IDs are served. `GOODNEWS_COOKIE_SECURE=true` is required if an approved deployment later uses HTTPS.
+
+## Licensing, limits and next work
+
+[Microsoft's MIND page](https://msnews.github.io/) says downloads are for research under [Microsoft Research License Terms](https://github.com/msnews/MIND/blob/master/MSR%20License_Data.pdf). [Microsoft's dataset documentation](https://learn.microsoft.com/en-us/azure/open-datasets/dataset-microsoft-news) also says full article bodies are withheld because of licensing. Public redistribution or public serving rights for this research catalogue are not established here. Keep the research stack private and local; the separate synthetic mode is prepared for demonstration, not publicly deployed.
+
+Known limits include historical rather than current news, first-observation eligibility as a proxy for publication time, incomplete judgments for newly retrieved items, a weak held-out multi-source allocation relative to content alone, and rising latency under concurrency. Future work should secure explicit dataset and article rights before any public service, test capacity in containers, add authenticated operations and backups, and run a properly randomized online experiment before making user-outcome claims.
+
+## Research implementation history
 
 ## Setup and ingestion
 

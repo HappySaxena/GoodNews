@@ -11,13 +11,13 @@ export const feedArticle = article.extend({
 export type FeedArticle = z.infer<typeof feedArticle>
 export const feedSchema = z.object({
   impression_id: z.string().uuid(), articles: z.array(feedArticle), candidate_count: z.number().int(),
-  model_version: z.string(), index_version: z.string(), historical_research_data: z.literal(true), expires_at: z.string(),
+  model_version: z.string(), index_version: z.string(), historical_research_data: z.boolean(), expires_at: z.string(),
 })
 export type Feed = z.infer<typeof feedSchema>
 export const listSchema = z.object({ articles: z.array(article), page: z.number().int(), page_size: z.number().int(), total: z.number().int(), categories: z.array(z.string()) })
 export type ArticleList = z.infer<typeof listSchema>
 export const detailSchema = article.extend({ related_articles: z.array(article) })
-export const sessionSchema = z.object({ anonymous: z.literal(true), created_at: z.string(), expires_at: z.string(), onboarding_categories: z.array(z.string()) })
+export const sessionSchema = z.object({ anonymous: z.literal(true), created_at: z.string(), expires_at: z.string(), onboarding_categories: z.array(z.string()), historical_research_data: z.boolean() })
 export type Session = z.infer<typeof sessionSchema>
 export const historySchema = z.object({ articles: z.array(article), count: z.number().int(), expires_at: z.string() })
 export const eventSchema = z.object({ status: z.enum(['recorded', 'duplicate']), event_type: z.enum(['exposure', 'click']), history_length: z.number().int(), expires_at: z.string() })
@@ -33,7 +33,7 @@ export const analyticsSchema = z.object({
 })
 export type Analytics = z.infer<typeof analyticsSchema>
 
-const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+const apiBase = (import.meta.env.VITE_API_BASE_URL === undefined ? 'http://127.0.0.1:8000' : import.meta.env.VITE_API_BASE_URL).replace(/\/$/, '')
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }

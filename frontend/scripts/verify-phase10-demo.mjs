@@ -1,0 +1,51 @@
+import { chromium } from 'playwright'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+const root = resolve(import.meta.dirname, '../..')
+const shots = resolve(root, 'docs/images')
+await mkdir(shots, { recursive: true })
+const browser = await chromium.launch({ headless: true, executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' })
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
+const page = await context.newPage()
+const failures = []
+page.on('pageerror', error => failures.push(error.message))
+try {
+  await page.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle' })
+  await page.getByRole('dialog', { name: /What catches/i }).waitFor()
+  await page.locator('.interest-chip').first().click()
+  await page.getByRole('button', { name: 'Create my edition' }).click()
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await page.locator('.article-card').first().waitFor()
+  if (await page.locator('.article-card').count() !== 20) throw new Error('synthetic feed missing articles')
+  if (!(await page.locator('.research-strip').textContent()).includes('Synthetic demonstration')) throw new Error('demo label missing')
+  if (await page.locator('.toast').isVisible()) await page.locator('.toast button').click()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.screenshot({ path: resolve(shots, 'synthetic-demo-desktop.png'), fullPage: true })
+  const feed = await page.evaluate(async () => (await (await fetch('http://127.0.0.1:8000/api/feed', { credentials: 'include' })).json()))
+  if (feed.historical_research_data !== false || feed.model_version !== 'synthetic-rules-v1') throw new Error('research mode leaked into demo')
+  await page.locator('.article-card').first().locator('.card-title-link').click()
+  await page.getByText('ARTICLE SUMMARY').waitFor()
+  await page.getByRole('link', { name: /History/ }).click()
+  await page.getByText('1 saved story').waitFor()
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.getByText('1 saved story').waitFor()
+  await page.getByRole('button', { name: 'Reset preferences' }).click()
+  await page.getByRole('dialog', { name: 'Reset your preferences?' }).getByRole('button', { name: 'Reset preferences' }).click()
+  await page.getByText('0 saved stories').waitFor()
+  await page.getByRole('link', { name: /Insights/ }).click()
+  await page.getByText('This mode uses fictional articles').waitFor()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle' })
+  await page.locator('.article-card').first().waitFor()
+  if (await page.getByRole('dialog', { name: /What catches/i }).isVisible()) await page.getByRole('button', { name: 'Skip onboarding' }).click()
+  await page.screenshot({ path: resolve(shots, 'synthetic-demo-mobile.png'), fullPage: true })
+  const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: innerWidth }))
+  if (dimensions.width > dimensions.viewport + 2) throw new Error(`mobile overflow: ${JSON.stringify(dimensions)}`)
+  if (failures.length) throw new Error(`browser errors: ${failures.join('; ')}`)
+  const result = { status: 'passed', mode: 'fictional synthetic demo', screenshots: 2, mobile: dimensions }
+  await writeFile(resolve(root, 'reports/production/synthetic_browser_verification.json'), JSON.stringify(result, null, 2) + '\n')
+  console.log(JSON.stringify(result))
+} finally {
+  await browser.close()
+}

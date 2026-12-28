@@ -1,0 +1,51 @@
+{
+  "method": "warm real HTTP over 127.0.0.1, one Uvicorn worker; complete GET /api/feed request",
+  "startup_seconds": 12.1817854999681,
+  "samples": {
+    "sequential_cold_feed": {
+      "count": 60,
+      "p50_ms": 93.20550001575612,
+      "p95_ms": 121.77618497807995,
+      "p99_ms": 180.934681013459,
+      "max_ms": 240.07280002115294,
+      "mean_ms": 95.46338333457243
+    },
+    "concurrent_5_workers": {
+      "count": 30,
+      "p50_ms": 113.39980000047944,
+      "p95_ms": 305.9690649970435,
+      "p99_ms": 392.9935070103967,
+      "max_ms": 419.9205000186339,
+      "mean_ms": 134.47411333715232
+    },
+    "concurrent_10_workers": {
+      "count": 40,
+      "p50_ms": 170.5340000335127,
+      "p95_ms": 573.0364099756114,
+      "p99_ms": 674.5093759801239,
+      "max_ms": 695.4841999686323,
+      "mean_ms": 228.25372500228696
+    },
+    "sequential_clicked_feed": {
+      "count": 40,
+      "p50_ms": 91.6993499849923,
+      "p95_ms": 132.53142498724603,
+      "p99_ms": 239.69715300190725,
+      "max_ms": 252.45299999369308,
+      "mean_ms": 100.45589499932248
+    }
+  },
+  "failed_requests": 0,
+  "unique_impressions": 171,
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "physical_cpus": 8,
+    "logical_cpus": 12,
+    "ram_bytes": 16870006784,
+    "server_rss_ready_bytes": 757223424,
+    "server_rss_after_bytes": 769347584
+  },
+  "frozen_configuration": "70/20/10 retrieval K500; LambdaMART; MMR 0.85; 20 articles",
+  "database": "temporary anonymous SQLite; deleted after benchmark"
+}

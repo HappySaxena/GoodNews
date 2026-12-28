@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "mode": "fictional synthetic demo",
+  "screenshots": 2,
+  "mobile": {
+    "width": 390,
+    "viewport": 390
+  }
+}

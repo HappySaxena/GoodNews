@@ -51,7 +51,7 @@ function Shell() {
   }) : null, [session, categories, historyCount, feedKey])
 
   return <div className="app-shell">
-    <div className="research-strip"><span className="tiny-spark">✳</span> GoodNews research archive <span className="strip-separator">·</span> Historical news, not live coverage</div>
+    <div className="research-strip"><span className="tiny-spark">✳</span> {session?.historical_research_data === false ? 'Synthetic demonstration' : 'GoodNews research archive'} <span className="strip-separator">·</span> {session?.historical_research_data === false ? 'Fictional articles and rule-based recommendations' : 'Historical news, not live coverage'}</div>
     <header className="site-header">
       <div className="header-inner">
         <Link to="/" className="brand" aria-label="GoodNews home"><span className="brand-mark">G<span>.</span></span><span className="brand-word">GoodNews</span></Link>
@@ -78,7 +78,7 @@ function Shell() {
         <Route path="*" element={<main className="container state-page"><h1>Page not found.</h1><Link className="text-link" to="/">Return to the front page <ArrowRight size={16}/></Link></main>}/>
       </Routes>
     </AppContext.Provider>}
-    <footer className="footer"><div className="container footer-inner"><div><span className="footer-brand">GoodNews<span>.</span></span><p>Discover what matters to you.</p></div><div className="footer-note">A local research experience using historical MIND news data.<br/>Not live news. No account required.</div><Link to="/insights">Behind the recommendations <ArrowRight size={16}/></Link></div></footer>
+    <footer className="footer"><div className="container footer-inner"><div><span className="footer-brand">GoodNews<span>.</span></span><p>Discover what matters to you.</p></div><div className="footer-note">{session?.historical_research_data === false ? 'Synthetic demonstration with fictional articles and rules.' : 'A local research experience using historical MIND news data.'}<br/>Not live news. No account required.</div><Link to="/insights">Behind the recommendations <ArrowRight size={16}/></Link></div></footer>
     {message && <div className="toast" role="status">{message}<button onClick={() => setMessage('')} aria-label="Dismiss message"><X size={16}/></button></div>}
   </div>
 }

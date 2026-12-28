@@ -1,0 +1,64 @@
+# Deployment preparation
+
+GoodNews has two local Compose configurations. `compose.yaml` serves the **licensed historical research catalogue** from local bind mounts. `compose.demo.yaml` serves only **fictional articles with deterministic category rules** and mounts no research data or model artifacts. Neither configuration was publicly deployed in Phase 10. Both bind the frontend to loopback and keep the backend on a private Compose network.
+
+## Prerequisites and commands
+
+Install a Docker engine with Compose. On Windows, [Docker Desktop's WSL 2 prerequisites](https://docs.docker.com/desktop/features/wsl/) apply. The research edition requires the locally generated paths below; the private Git repository does not include them:
+
+| Host path | Container path | Purpose |
+| --- | --- | --- |
+| `artifacts/` | `/app/artifacts` (read-only) | Frozen trained models, fitted transformations, FlatIP index |
+| `data/processed/` | `/app/data/processed` (read-only) | Local catalogue, temporal metadata, feature schema |
+| `reports/` | `/app/reports` (read-only) | Frozen manifest and aggregate analytics |
+| Compose `sessions` volume | `/var/lib/goodnews` | Anonymous live SQLite sessions and events |
+
+The research startup checks `reports/final/frozen_configuration.json` against saved model hashes, the 51,282 article FlatIP index and the selected 70/20/10 → 500 → LambdaMART → MMR 0.85 configuration. `/health/ready` returns 503 on missing or incompatible artifacts. The image starts one Uvicorn worker, loads models once, uses CPU PyTorch wheels and keeps the root filesystem read-only. The backend is not exposed as a host port.
+
+```bash
+docker compose -f compose.yaml up --build -d
+docker compose -f compose.yaml ps
+curl http://127.0.0.1:8080/health/ready
+# UI: http://127.0.0.1:8080 ; OpenAPI: http://127.0.0.1:8080/docs
+docker compose -f compose.yaml down
+```
+
+```bash
+docker compose -f compose.demo.yaml up --build -d
+curl http://127.0.0.1:8081/health/ready
+# Fictional demo: http://127.0.0.1:8081
+docker compose -f compose.demo.yaml down
+```
+
+Do not use `down -v` if the live session history must be retained. The demo has a separate `demo_sessions` volume. Use the SQLite backup API for consistent copies of a running database; test a restore before relying on a backup. Keep bind-mounted research files and database backups out of public image registries.
+
+## Configuration
+
+Copy `.env.example` only when changing Compose defaults. It contains no secrets. `VITE_API_BASE_URL` is an empty string in the container build so the browser uses the same-origin Nginx proxy. For local Vite development, omit it to use `http://127.0.0.1:8000`. A nonempty URL can be set at build time for a different approved setup.
+
+| Variable | Default | Scope |
+| --- | --- | --- |
+| `GOODNEWS_FRONTEND_PORT` | `8080` | Research frontend host loopback port |
+| `GOODNEWS_DEMO_PORT` | `8081` | Synthetic frontend host loopback port |
+| `GOODNEWS_ROOT` | Repository path locally, `/app` in image | Artifact and report root |
+| `GOODNEWS_DB_PATH` | `data/processed/live/goodnews.sqlite` locally | SQLite path; Compose uses persistent volume |
+| `SESSION_TTL_DAYS` | `30` | Rolling inactivity expiry, enforced by backend |
+| `GOODNEWS_COOKIE_SECURE` | `false` for loopback HTTP | Set `true` behind an approved HTTPS reverse proxy |
+| `GOODNEWS_CORS_ORIGINS` | Local Vite origins | Empty in Compose because requests are same origin |
+| `GOODNEWS_ALLOWED_CLIENT_CIDRS` | Loopback networks | Explicit Docker internal subnet added by Compose |
+| `GOODNEWS_SYNTHETIC_DEMO` | `false` | Fictional catalogue and deterministic rules; no frozen model loading |
+| `VITE_API_BASE_URL` | Local backend URL in Vite dev | Empty string in Docker for same-origin proxy |
+
+The proxy CIDR is checked against the socket peer address, not user-supplied forwarded headers. Compose fixes its internal subnet so only its own Nginx proxy and loopback health probe are allowed. Keep both published ports bound to `127.0.0.1`; do not expose the research backend on an external interface. A future public synthetic deployment needs HTTPS, secure cookies, request limits, operational authentication, backups and a fresh capacity test.
+
+## Licensing review and deployment decision
+
+The [official MIND download page](https://msnews.github.io/) says the dataset is available for **research purposes under [Microsoft Research License Terms](https://github.com/msnews/MIND/blob/master/MSR%20License_Data.pdf)**. [Microsoft's Azure dataset documentation](https://learn.microsoft.com/en-us/azure/open-datasets/dataset-microsoft-news) says full news article bodies are not downloadable because of licensing. This review does not establish rights to redistribute article metadata, trained artifacts derived from it, or to publicly serve it. The research edition therefore remains local and private. For any public demonstration, use the separate synthetic configuration, which has fictional text, no original links, no MIND mounts, no model artifacts and no offline accuracy claims. Obtain rights review before changing that decision.
+
+## Hosting requirements and cost investigation
+
+The measured local backend RSS was **757 MB after startup and 769 MB after a real HTTP benchmark**, excluding container runtime and reverse proxy overhead. A 2 GB machine may be tight while building images or loading model files; **4 GB RAM / 2 vCPU** is an investigation starting point, not a tested capacity recommendation. [AWS Lightsail's official pricing page](https://aws.amazon.com/lightsail/pricing/) lists an illustrative Linux plan at **USD $24/month** for 4 GB, 2 vCPU and 80 GB storage, and **USD $44/month** for 8 GB, 2 vCPU and 160 GB. The displayed plan price excludes possible storage snapshots, transfer overages, domain, taxes and operations. [Azure Container Apps billing](https://learn.microsoft.com/en-us/azure/container-apps/billing) depends on running vCPU/GiB seconds, requests and related resources; a fixed price cannot be inferred from the current local benchmark. Review current regional prices and run a container load test before budgeting. No cloud resources were provisioned.
+
+## Verification status
+
+The full Python suite, frontend lint/tests/build, real HTTP benchmark and Chrome flows run locally. Both Compose files parse as YAML and have separate named session volumes, read-only research mounts and loopback host bindings. Docker startup itself was **not verified on this workstation**: no Docker CLI or engine was installed, and the existing Ubuntu WSL instance had no Docker daemon or passwordless system administration. Run the commands above on a Docker-capable machine before considering the container configuration validated. The [final project report](../reports/final_project_report.md) records exact test counts and benchmark data.

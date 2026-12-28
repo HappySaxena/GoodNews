@@ -1,0 +1,46 @@
+name: goodnews-synthetic-demo
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      GOODNEWS_SYNTHETIC_DEMO: "true"
+      GOODNEWS_ROOT: /app
+      GOODNEWS_DB_PATH: /var/lib/goodnews/demo.sqlite
+      GOODNEWS_ALLOWED_CLIENT_CIDRS: 127.0.0.0/8,::1/128,172.28.51.0/24
+      GOODNEWS_CORS_ORIGINS: ""
+      GOODNEWS_COOKIE_SECURE: ${GOODNEWS_COOKIE_SECURE:-false}
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
+    volumes:
+      - demo_sessions:/var/lib/goodnews
+    networks:
+      - internal
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:${GOODNEWS_DEMO_PORT:-8081}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - internal
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+      - /var/cache/nginx:size=16m
+      - /var/run:size=16m
+volumes:
+  demo_sessions:
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.28.51.0/24

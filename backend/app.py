@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import threading
+from ipaddress import ip_address, ip_network
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -40,6 +41,8 @@ class Settings:
     cookie_secure: bool = False
     cookie_name: str = "goodnews_session"
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+    allowed_client_cidrs: tuple[str, ...] = ("127.0.0.0/8", "::1/128")
+    synthetic_demo: bool = False
 
     @classmethod
     def from_env(cls):
@@ -52,8 +55,15 @@ class Settings:
             raise ValueError("SESSION_TTL_DAYS must be positive")
         origins = tuple(value.strip() for value in os.getenv("GOODNEWS_CORS_ORIGINS",
             "http://localhost:5173,http://127.0.0.1:5173").split(",") if value.strip())
+        cidrs = tuple(value.strip() for value in os.getenv("GOODNEWS_ALLOWED_CLIENT_CIDRS",
+            "127.0.0.0/8,::1/128").split(",") if value.strip())
+        if not cidrs:
+            raise ValueError("GOODNEWS_ALLOWED_CLIENT_CIDRS must contain at least one network")
+        for cidr in cidrs:
+            ip_network(cidr, strict=False)
         return cls(root, db, ttl, os.getenv("GOODNEWS_COOKIE_SECURE", "false").lower() in ("1", "true", "yes"),
-                   cors_origins=origins)
+                   cors_origins=origins, allowed_client_cidrs=cidrs,
+                   synthetic_demo=os.getenv("GOODNEWS_SYNTHETIC_DEMO", "false").lower() in ("1", "true", "yes"))
 
 
 def _utc(epoch):
@@ -132,7 +142,11 @@ def create_app(settings: Settings | None = None):
         try:
             app.state.store = SessionStore(settings.db_path, settings.ttl_days)
             app.state.store.cleanup_expired()
-            service, catalogue, reference, analytics, versions = _load_frozen(settings)
+            if settings.synthetic_demo:
+                from backend.synthetic import load_synthetic
+                service, catalogue, reference, analytics, versions = load_synthetic()
+            else:
+                service, catalogue, reference, analytics, versions = _load_frozen(settings)
             app.state.service = service
             app.state.catalogue = catalogue
             app.state.reference = reference
@@ -145,15 +159,22 @@ def create_app(settings: Settings | None = None):
             LOGGER.exception("frozen artifacts unavailable")
         yield
 
-    app = FastAPI(title="GoodNews Historical Research API", version="0.8.0",
-                  description="Local research news catalogue and frozen recommendation models. Not live news.", lifespan=lifespan)
+    app = FastAPI(title="GoodNews Synthetic Demo API" if settings.synthetic_demo else "GoodNews Historical Research API",
+                  version="1.0.0", description=("Fictional articles and deterministic rules; no research dataset or trained models."
+                  if settings.synthetic_demo else "Local research news catalogue and frozen recommendation models. Not live news."),
+                  lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins),
                        allow_credentials=True, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
     @app.middleware("http")
     async def local_and_log(request: Request, call_next):
         host = request.client.host if request.client else ""
-        if host not in ("127.0.0.1", "::1", "localhost", "testclient"):
+        try:
+            allowed = host == "testclient" or any(ip_address(host) in ip_network(cidr, strict=False)
+                                                   for cidr in settings.allowed_client_cidrs)
+        except ValueError:
+            allowed = False
+        if not allowed:
             return JSONResponse(status_code=403, content={"detail": "local access only"})
         tick = perf_counter()
         try:
@@ -190,6 +211,14 @@ def create_app(settings: Settings | None = None):
         return HealthResponse(ready=True, catalogue_size=len(state.catalogue.articles),
                               model_version=state.versions["model"], index_version=state.versions["index"])
 
+    @app.get("/health/live", tags=["operations"])
+    def live():
+        return {"alive": True}
+
+    @app.get("/health/ready", response_model=HealthResponse, tags=["operations"])
+    def readiness(request: Request, response: Response):
+        return health(request, response)
+
     @app.post("/api/sessions", response_model=SessionResponse, tags=["sessions"])
     def create_session(body: SessionCreate, request: Request, response: Response):
         state = ready(request)
@@ -200,13 +229,14 @@ def create_app(settings: Settings | None = None):
         session = state.store.create(categories)
         set_cookie(response, session)
         return SessionResponse(created_at=_utc(session["created_at"]), expires_at=_utc(session["expires_at"]),
-                               onboarding_categories=categories)
+                               onboarding_categories=categories, historical_research_data=not settings.synthetic_demo)
 
     @app.get("/api/session", response_model=SessionResponse, tags=["sessions"])
     def current_session(request: Request, response: Response):
         session = ensure(request, response)
         return SessionResponse(created_at=_utc(session["created_at"]), expires_at=_utc(session["expires_at"]),
-                               onboarding_categories=json.loads(session["categories_json"]))
+                               onboarding_categories=json.loads(session["categories_json"]),
+                               historical_research_data=not settings.synthetic_demo)
 
     @app.get("/api/feed", response_model=FeedResponse, tags=["recommendations"])
     def feed(request: Request, response: Response, limit: int = Query(default=20, ge=10, le=20)):
@@ -220,7 +250,7 @@ def create_app(settings: Settings | None = None):
             rows, diagnostics = state.service.recommend(history, state.reference, feed_size=limit,
                 candidate_count=500, allocation=(70, 20, 10), preferred_categories=preferences)
         if len(rows) != limit or diagnostics["unfilled_slots"]:
-            raise HTTPException(503, "frozen recommender could not fill the feed")
+            raise HTTPException(503, "recommender could not fill the feed")
         impression_id = uuid4()
         try:
             state.store.record_impression(session["id"], str(impression_id), [row["article_id"] for row in rows])
@@ -230,7 +260,10 @@ def create_app(settings: Settings | None = None):
         for row in rows:
             item = state.catalogue.get(row["article_id"])
             sources = [name for name, present in row["source_flags"].items() if present]
-            if preferences:
+            if settings.synthetic_demo:
+                explanation = ("Fictional article ordered by deterministic category rules based on your saved clicks."
+                               if history else "Fictional article ordered by deterministic category rules; no trained model was used.")
+            elif preferences:
                 explanation = ("Matches a category you selected; no click history was used."
                                if item["category"] in preferences else
                                "Included after available matches to your selected categories; no click history was used.")
@@ -240,9 +273,10 @@ def create_app(settings: Settings | None = None):
                 explanation = "Ranked from historical research articles without a saved click history."
             articles.append(FeedArticle(**item, position=row["feed_position"], selected_by=row["selected_by"],
                                         retrieval_sources=sources, explanation=explanation))
-        return FeedResponse(impression_id=impression_id, articles=articles, candidate_count=500,
+        return FeedResponse(impression_id=impression_id, articles=articles,
+                            candidate_count=len(state.catalogue.articles) if settings.synthetic_demo else 500,
                             model_version=state.versions["model"], index_version=state.versions["index"],
-                            expires_at=_utc(session["expires_at"]))
+                            expires_at=_utc(session["expires_at"]), historical_research_data=not settings.synthetic_demo)
 
     @app.get("/api/articles", response_model=ArticleListResponse, tags=["articles"])
     def list_articles(request: Request, response: Response, q: str | None = Query(None, max_length=120),
@@ -252,7 +286,8 @@ def create_app(settings: Settings | None = None):
         ensure(request, response)
         items, total = state.catalogue.search(query=q, category=category, page=page, page_size=page_size)
         return ArticleListResponse(articles=items, page=page, page_size=page_size,
-                                   total=total, categories=state.catalogue.categories)
+                                   total=total, categories=state.catalogue.categories,
+                                   historical_research_data=not settings.synthetic_demo)
 
     @app.get("/api/popular", response_model=ArticleListResponse, tags=["articles"])
     def popular_articles(request: Request, response: Response, limit: int = Query(6, ge=1, le=20)):
@@ -262,7 +297,8 @@ def create_app(settings: Settings | None = None):
         ids = state.service.retriever.popularity.recommend_ids(history, limit)
         return ArticleListResponse(articles=[state.catalogue.get(nid) for nid in ids],
                                    page=1, page_size=limit, total=len(ids),
-                                   categories=state.catalogue.categories)
+                                   categories=state.catalogue.categories,
+                                   historical_research_data=not settings.synthetic_demo)
 
     @app.get("/api/articles/{article_id}", response_model=ArticleDetail, tags=["articles"])
     def article_detail(article_id: str, request: Request, response: Response):
@@ -271,7 +307,8 @@ def create_app(settings: Settings | None = None):
         item = state.catalogue.get(article_id)
         if item is None:
             raise HTTPException(404, "article not found in historical research catalogue")
-        return ArticleDetail(**item, related_articles=state.catalogue.related(article_id))
+        return ArticleDetail(**item, related_articles=state.catalogue.related(article_id),
+                             historical_research_data=not settings.synthetic_demo)
 
     @app.post("/api/events", response_model=EventResponse, tags=["feedback"])
     def event(body: EventRequest, request: Request, response: Response):
@@ -328,7 +365,8 @@ def create_app(settings: Settings | None = None):
                 "faiss_validation": {"latency": state.analytics["faiss_latency"],
                                       "ann_overlap": state.analytics["faiss_ann_overlap"],
                                       "index_memory": state.analytics["faiss_index_memory"]},
-                "catalogue": "historical research news; not live news",
+                "catalogue": ("synthetic fictional demonstration; no trained model or research content"
+                              if settings.synthetic_demo else "historical research news; not live news"),
                 "versions": state.versions}
 
     return app

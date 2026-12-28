@@ -54,3 +54,17 @@ def test_concurrent_impressions(tmp_path):
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(lambda i: store.record_impression(token, f"imp-{i}", [f"N{i}"]), range(20)))
     assert store.live_counts()["returned_impressions"] == 20
+
+
+def test_rolling_thirty_day_expiry(tmp_path):
+    now = [1000000]
+    store = SessionStore(tmp_path / "thirty.sqlite", ttl_days=30, clock=lambda: now[0])
+    original = store.create()["id"]
+    now[0] += 29 * 86400
+    renewed, created = store.resolve(original)
+    assert not created and renewed["expires_at"] == now[0] + 30 * 86400
+    now[0] += 29 * 86400
+    assert store.resolve(original)[1] is False
+    now[0] += 30 * 86400
+    replacement, created = store.resolve(original)
+    assert created and replacement["id"] != original

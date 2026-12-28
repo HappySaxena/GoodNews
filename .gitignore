@@ -50,6 +50,11 @@ reports/backend/*
 reports/frontend/*
 !reports/frontend/phase_9_report.md
 !reports/frontend/browser_verification.json
+!reports/production/
+reports/production/*
+!reports/production/api_http_benchmark.json
+!reports/production/synthetic_browser_verification.json
+!reports/final_project_report.md
 *.zip
 *.parquet
 *.pt

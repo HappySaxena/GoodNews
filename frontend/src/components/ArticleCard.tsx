@@ -11,7 +11,7 @@ export function ArticleCard({ article, impressionId, featured = false, compact =
 }) {
   const ref = useRef<HTMLElement>(null)
   const navigate = useNavigate()
-  const { refreshHistory, refreshFeed, setSession, toast } = useApp()
+  const { session, refreshHistory, refreshFeed, setSession, toast } = useApp()
   const feedArticle = 'position' in article ? article : null
   const handleEventError = useCallback(async (error: unknown) => {
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
@@ -56,14 +56,14 @@ export function ArticleCard({ article, impressionId, featured = false, compact =
   const hue = categoryHue(article.category)
   return <article ref={ref} className={`article-card ${featured ? 'featured' : ''} ${compact ? 'compact' : ''}`}>
     <Link to={`/articles/${article.article_id}`} className="article-art" style={{ '--art-hue': hue } as React.CSSProperties} onClick={open} aria-label={`Read ${article.title}`}>
-      <span className="art-rule"/><span className="art-glyph">{article.category.slice(0, 1).toUpperCase()}</span><span className="art-corner">GOODNEWS / ARCHIVE</span>
+      <span className="art-rule"/><span className="art-glyph">{article.category.slice(0, 1).toUpperCase()}</span><span className="art-corner">{session.historical_research_data ? 'GOODNEWS / ARCHIVE' : 'GOODNEWS / FICTIONAL'}</span>
     </Link>
     <div className="card-body">
       <div className="eyebrow"><span className="eyebrow-dot"/>{article.category}<span className="eyebrow-slash">/</span>{article.subcategory || 'Archive'}</div>
       <Link to={`/articles/${article.article_id}`} className="card-title-link" onClick={open}><h3>{article.title || 'Untitled article'}</h3></Link>
       {article.abstract && <p className="card-abstract">{article.abstract}</p>}
       {feedArticle && <p className="card-explanation"><Sparkles size={13}/>{feedArticle.explanation}</p>}
-      <div className="card-bottom"><span>Research archive <span className="mid-dot">·</span> {article.article_id}</span><Link to={`/articles/${article.article_id}`} aria-label={`Open ${article.title}`} onClick={open}><ArrowUpRight size={19}/></Link></div>
+      <div className="card-bottom"><span>{session.historical_research_data ? 'Research archive' : 'Synthetic demo'} <span className="mid-dot">·</span> {article.article_id}</span><Link to={`/articles/${article.article_id}`} aria-label={`Open ${article.title}`} onClick={open}><ArrowUpRight size={19}/></Link></div>
     </div>
   </article>
 }

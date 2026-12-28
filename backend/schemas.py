@@ -30,7 +30,7 @@ class SessionResponse(StrictModel):
     created_at: datetime
     expires_at: datetime
     onboarding_categories: list[str]
-    historical_research_data: Literal[True] = True
+    historical_research_data: bool = True
 
 
 class Article(StrictModel):
@@ -55,7 +55,7 @@ class FeedResponse(StrictModel):
     candidate_count: int
     model_version: str
     index_version: str
-    historical_research_data: Literal[True] = True
+    historical_research_data: bool = True
     expires_at: datetime
 
 
@@ -65,12 +65,12 @@ class ArticleListResponse(StrictModel):
     page_size: int
     total: int
     categories: list[str]
-    historical_research_data: Literal[True] = True
+    historical_research_data: bool = True
 
 
 class ArticleDetail(Article):
     related_articles: list[Article]
-    historical_research_data: Literal[True] = True
+    historical_research_data: bool = True
 
 
 class EventKind(str, Enum):

@@ -29,6 +29,8 @@ Visit `http://127.0.0.1:5173`. Use **127.0.0.1** for both services so the browse
 
 Backend settings (`GOODNEWS_ROOT`, `GOODNEWS_DB_PATH`, `SESSION_TTL_DAYS`, `GOODNEWS_COOKIE_SECURE`, `GOODNEWS_CORS_ORIGINS`) are described in [the backend guide](../backend/README.md). For local HTTP leave `GOODNEWS_COOKIE_SECURE=false`; set it true only when using local HTTPS. No public deployment is supported for the restricted research data.
 
+The container build sets `VITE_API_BASE_URL` to an empty string so the browser uses its own origin and Nginx proxies API requests to the internal backend. The [synthetic demo configuration](../compose.demo.yaml) uses fictional articles and deterministic rules. Its banner, feed metadata, article details and Insights empty state identify that mode; no offline accuracy numbers are shown. The [deployment guide](../docs/deployment.md) lists both local Compose commands and all environment settings.
+
 ## Pages and interaction rules
 
 - **For You:** 20-article frozen multi-source → LambdaMART → MMR feed, refresh action, category suggestions and actual frozen smoothed-CTR popularity list. New anonymous sessions can select up to five real catalogue categories. Explanations distinguish category-start, click-history and empty-history feeds.
