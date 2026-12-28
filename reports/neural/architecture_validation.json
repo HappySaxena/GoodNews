@@ -1,0 +1,28 @@
+{
+  "real_batch_size": 32,
+  "real_batch_logits_shape": [
+    32,
+    5
+  ],
+  "independent_item_embedding_shape": [
+    32,
+    64
+  ],
+  "independent_user_embedding_shape": [
+    32,
+    64
+  ],
+  "item_tower_gradient_l1": 423.3869934082031,
+  "user_tower_gradient_l1": 28.958608627319336,
+  "trainable_parameter_count": 137216,
+  "frozen_article_feature_mib": 73.36199951171875,
+  "trainable_parameter_fp32_mib": 0.5234375,
+  "estimated_batch_128_lookup_mib": 10.9033203125,
+  "estimated_batch_128_item_hidden_mib": 6.875,
+  "synthetic_initial_loss": 0.8262182474136353,
+  "synthetic_final_loss": 0.00023588721523992717,
+  "synthetic_optimizer_steps": 80,
+  "cuda_available_in_validation_environment": false,
+  "full_training_performed": false,
+  "training_examples_prepared": 186731
+}

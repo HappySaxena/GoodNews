@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "screenshots": 8,
+  "exposure_events": 2,
+  "click_events": 1,
+  "mobile": {
+    "width": 390,
+    "viewport": 390
+  },
+  "mobile_insights": {
+    "width": 390,
+    "viewport": 390
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "sample_seed": 42,
+  "sample_size": 1024,
+  "exact_id_mismatch_impressions": 268,
+  "top_500_membership_mismatch_impressions": 1,
+  "max_similarity_absolute_error": 4.76837158203125e-07,
+  "sample_impressions_with_any_tied_boundary_score": 27,
+  "numpy_exact_p50_ms": 1.7019,
+  "numpy_exact_p95_ms": 2.9385849999999945,
+  "flat_p50_ms": 1.7483499999999998,
+  "flat_p95_ms": 2.490595
+}

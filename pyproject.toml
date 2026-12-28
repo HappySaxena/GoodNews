@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "goodnews"
+version = "0.1.0"
+description = "Personalized neural news recommendation research project"
+requires-python = ">=3.11,<3.12"
+dependencies = ["numpy>=1.24", "pandas>=2.0", "pyarrow>=14", "scikit-learn>=1.7.2,<1.8", "torch>=2.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "matplotlib>=3.7", "seaborn>=0.12", "nbformat>=5", "nbclient>=0.10", "ipykernel"]
+faiss = ["faiss-cpu>=1.8", "psutil>=5"]
+ranking = ["lightgbm>=4.0"]
+backend = ["fastapi>=0.115,<1", "uvicorn>=0.30", "httpx>=0.27", "psutil>=5", "faiss-cpu>=1.8", "lightgbm>=4.0"]
+
+[project.scripts]
+goodnews-ingest = "pulserank.ingest:main"
+goodnews-baseline = "pulserank.baseline:main"
+goodnews-recommend = "pulserank.popularity:main"
+goodnews-content = "pulserank.content_baseline:main"
+goodnews-content-recommend = "pulserank.content:main"
+goodnews-neural-data = "pulserank.neural_data:main"
+goodnews-train-two-tower = "pulserank.train_two_tower:main"
+goodnews-evaluate-two-tower = "pulserank.evaluate_two_tower:main"
+goodnews-build-faiss = "pulserank.faiss_index:main"
+goodnews-benchmark-faiss = "pulserank.benchmark_faiss:main"
+goodnews-faiss-recommend = "pulserank.faiss_recommend:main"
+goodnews-multisource-recommend = "pulserank.multisource:main"
+goodnews-evaluate-multisource = "pulserank.evaluate_multisource:main"
+goodnews-ranking-features = "pulserank.ranking_features:main"
+goodnews-train-logistic-ranker = "pulserank.train_logistic_ranker:main"
+goodnews-train-lightgbm-ranker = "pulserank.train_lightgbm_ranker:main"
+goodnews-train-lambdamart-ranker = "pulserank.train_lambdamart_ranker:main"
+goodnews-evaluate-reranking = "pulserank.evaluate_reranking:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

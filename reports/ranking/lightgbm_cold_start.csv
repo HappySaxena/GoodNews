@@ -1,0 +1,3 @@
+missing_first_observation,rows,observed_ctr,mean_prediction
+False,888747,0.0343618600119044,0.033234
+True,375506,0.04779950253790885,0.037979733

@@ -1,0 +1,12 @@
+{
+  "flat": {
+    "rss_delta_bytes": 12242944,
+    "ntotal": 47367,
+    "disk_bytes": 12125997
+  },
+  "hnsw": {
+    "rss_delta_bytes": 19185664,
+    "ntotal": 47367,
+    "disk_bytes": 18960270
+  }
+}

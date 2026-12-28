@@ -1,0 +1,10 @@
+{
+  "impressions": 73152,
+  "candidates": 2740998,
+  "clicks": 111383,
+  "unsupported_metadata_candidate_rows": 0,
+  "frozen_state_unchanged": true,
+  "fit_on_test": false,
+  "source": "data\\processed\\temporal\\test\\impressions.parquet",
+  "feature_schema": "data/processed/ranking/feature_schema.json"
+}

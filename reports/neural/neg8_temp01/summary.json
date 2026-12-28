@@ -1,0 +1,14 @@
+{
+  "experiment": "neg8_temp01",
+  "best_epoch": 1,
+  "best_validation_micro_all_recall_500": 0.018227529855436832,
+  "best_validation_micro_all_recall_100": 0.00502828409805154,
+  "epochs_completed": 1,
+  "device": "cpu",
+  "amp_used": false,
+  "validation_subset_size": 1024,
+  "validation_subset_seed": 42,
+  "checkpoint_selection": "validation subset micro all-positive Recall@500, then Recall@100; never training loss",
+  "full_validation_evaluated": false,
+  "final_test_evaluated": false
+}

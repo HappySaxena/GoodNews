@@ -1,0 +1,17 @@
+{
+  "experiment": "base",
+  "best_epoch": 5,
+  "best_validation_micro_all_recall_500": 0.03142677561282212,
+  "best_validation_micro_all_recall_100": 0.010685103708359522,
+  "epochs_completed": 7,
+  "device": "cpu",
+  "amp_used": false,
+  "validation_subset_size": 1024,
+  "validation_subset_seed": 42,
+  "checkpoint_selection": "validation subset micro all-positive Recall@500, then Recall@100; never training loss",
+  "full_validation_evaluated": false,
+  "final_test_evaluated": false,
+  "configured_max_epochs": 10,
+  "stopped_early": true,
+  "stop_reason": "patience exhausted"
+}

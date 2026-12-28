@@ -1,0 +1,30 @@
+{
+  "preprocessing_seconds": 4.459384499990847,
+  "epochs": [
+    {
+      "epoch": 1,
+      "rows": 4579191,
+      "clicks": 187856,
+      "batches": 92,
+      "duration_seconds": 13.111432200006675,
+      "alphas": [
+        1e-06,
+        1e-05,
+        0.0001
+      ]
+    },
+    {
+      "epoch": 2,
+      "rows": 4579191,
+      "clicks": 187856,
+      "batches": 92,
+      "duration_seconds": 13.443673600035254,
+      "alphas": [
+        1e-06,
+        1e-05,
+        0.0001
+      ]
+    }
+  ],
+  "batch_size": 50000
+}

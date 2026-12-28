@@ -1,0 +1,216 @@
+{
+  "frozen_at_utc": "2026-12-28T08:04:39.839171+00:00",
+  "held_out_labels_accessed_before_freeze": false,
+  "test_impressions": 73152,
+  "test_policy": "original MIND dev, original histories; frozen temporal-train feedback counts; metadata transformed with frozen train-fitted encoders",
+  "eligibility": "first observed strictly before test cutoff; exclude original pre-impression history IDs",
+  "selected": {
+    "popularity": {
+      "scorer": "smoothed_ctr",
+      "alpha": 100
+    },
+    "content": {
+      "text_weight": 0.75,
+      "category_weight": 0.25
+    },
+    "two_tower": {
+      "checkpoint": "artifacts/two_tower/training/base/best.pt",
+      "selected_epoch": 5,
+      "config": {
+        "experiment": "base",
+        "epochs": 2,
+        "batch_size": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.01,
+        "temperature": 0.1,
+        "negatives_per_positive": 4,
+        "max_history": 50,
+        "embedding_dim": 64,
+        "item_hidden_dim": 256,
+        "user_hidden_dim": 128,
+        "dropout": 0.1,
+        "seed": 42,
+        "validation_size": 1024,
+        "patience": 2,
+        "grad_clip": 1.0,
+        "amp": false,
+        "device": "auto",
+        "num_workers": 0,
+        "max_batches": null
+      }
+    },
+    "faiss": {
+      "kind": "FlatIP",
+      "metric": "inner product on unit vectors",
+      "dimension": 64,
+      "source_metadata": {
+        "kind": "flat",
+        "dimension": 64,
+        "ntotal": 47367,
+        "metric": "inner_product_on_unit_vectors",
+        "m": null,
+        "ef_construction": null,
+        "ef_search": null,
+        "construction_seconds": 0.004195799992885441,
+        "index_bytes": 12125997,
+        "embedding_bytes": 12125952,
+        "checkpoint_sha256": "35c807b3eb7a17354a938d59de146c24dd56b8c1a87964e387d650ffac7b3a57",
+        "features_sha256": "f7834e3d46132679297c2e74e21cf9e073fe45ebe2e7135a9d792b703de36900",
+        "embeddings_sha256": "ac9d33f470f91037bf983ba94a07b26895b9935957949e251937b16b2db0ac68",
+        "ids_sha256": "5dd92f5eff9f043bc9a49a2af5a443e98ecf13c484029a8071412a97a5675c0b",
+        "faiss_version": "1.16.1",
+        "index_sha256": "3d7cc61c8c1978184c9a633825faac00751dc7001faee394eb1819cd4775c441"
+      }
+    },
+    "allocation": {
+      "popularity": 70,
+      "content": 20,
+      "neural": 10
+    },
+    "candidate_budget": 500,
+    "ranker": "lambdamart",
+    "mmr_lambda": 0.85,
+    "feed_sizes": [
+      10,
+      20
+    ]
+  },
+  "ablations": {
+    "full": {
+      "allocation": [
+        70,
+        20,
+        10
+      ],
+      "ranker": "lambdamart",
+      "reranker": "mmr_0.85"
+    },
+    "popularity_only": {
+      "allocation": [
+        100,
+        0,
+        0
+      ],
+      "ranker": "lambdamart",
+      "reranker": "mmr_0.85"
+    },
+    "without_content": {
+      "allocation": [
+        90,
+        0,
+        10
+      ],
+      "ranker": "lambdamart",
+      "reranker": "mmr_0.85"
+    },
+    "without_neural": {
+      "allocation": [
+        80,
+        20,
+        0
+      ],
+      "ranker": "lambdamart",
+      "reranker": "mmr_0.85"
+    },
+    "pointwise_ranker": {
+      "allocation": [
+        70,
+        20,
+        10
+      ],
+      "ranker": "pointwise_lightgbm",
+      "reranker": "mmr_0.85"
+    },
+    "without_mmr": {
+      "allocation": [
+        70,
+        20,
+        10
+      ],
+      "ranker": "lambdamart",
+      "reranker": "relevance"
+    }
+  },
+  "quota_redistribution": "removed source percentage goes to popularity; largest-remainder quota rounding, source-order merge and deterministic backfill unchanged",
+  "retrieval_k": [
+    10,
+    50,
+    100,
+    200,
+    500
+  ],
+  "metric_definitions": {
+    "retrieval": "Phase 2A RetrievalAccumulator: per-impression unique clicked IDs; eligible means catalogue member and not in history; micro/macro eligible and all-positive recall with original denominators",
+    "ranking": "Phase 5B rank_one_group: article-ID tie break, binary relevance, original logged candidate groups",
+    "feed_recall": "observed clicked IDs among generated top-10/top-20 divided by original impression clicked-ID count; also eligible-hit denominator",
+    "diversity": "Phase 6 valid-vector TF-IDF pair cosine, category count/concentration and train-frozen prior-exposure<=10 long tail"
+  },
+  "sampling": {
+    "logged_ranking": "all 73,152 test impressions",
+    "retrieval_end_to_end_ablations": "2,048 evenly spaced original test impressions, np.linspace(0,73151,2048,dtype=int), fixed before labels",
+    "reason": "six K=500 retrieval and ranking pipelines plus neural and TF-IDF computation over 73,152 groups exceed CPU time budget"
+  },
+  "files_sha256": {
+    "popularity": {
+      "path": "artifacts/popularity/counts.parquet",
+      "sha256": "08655d0a4d9850940fbb00ed7f1c662082e223d9c258e8aa2340e01658a30190",
+      "bytes": 105893
+    },
+    "content_vocabulary": {
+      "path": "artifacts/content/tfidf.joblib",
+      "sha256": "828dee078eaa45a6312c1d624fe538f35886f89686af42745163e56b9e394bee",
+      "bytes": 1061598
+    },
+    "content_vectors": {
+      "path": "artifacts/content/article_text.npz",
+      "sha256": "d7209a01634a7ffadd3b569097c8e1993bcd3391860be50fd21c12c7cef21250",
+      "bytes": 6906281
+    },
+    "content_categories": {
+      "path": "artifacts/content/category_encoder.joblib",
+      "sha256": "9b91101611f38c95cca1319cdf6bbfb514047d04765023a0a6998a4ae96b9034",
+      "bytes": 5323
+    },
+    "svd": {
+      "path": "artifacts/two_tower/text_svd.joblib",
+      "sha256": "66cbe4deeab00069278caae89c82a972bbb4cb502ecbe1b81fd323212a5a2209",
+      "bytes": 15362279
+    },
+    "two_tower_checkpoint": {
+      "path": "artifacts/two_tower/training/base/best.pt",
+      "sha256": "35c807b3eb7a17354a938d59de146c24dd56b8c1a87964e387d650ffac7b3a57",
+      "bytes": 78582923
+    },
+    "validation_faiss_flatip": {
+      "path": "artifacts/faiss/flat/index.faiss",
+      "sha256": "3d7cc61c8c1978184c9a633825faac00751dc7001faee394eb1819cd4775c441",
+      "bytes": 12125997
+    },
+    "lambdamart": {
+      "path": "artifacts/ranking/lambdamart/model.txt",
+      "sha256": "545bc50a49199bee81a40fb34f842fb8f829a2ec174938a786c87f530616ef24",
+      "bytes": 401819
+    },
+    "pointwise_lightgbm": {
+      "path": "artifacts/ranking/lightgbm/model.txt",
+      "sha256": "896c26c01b352e4a0baebe76b1fd47b9990c1d1e9b17e7ba9541facc1e6b470a",
+      "bytes": 764558
+    },
+    "logistic": {
+      "path": "artifacts/ranking/logistic/ranker.joblib",
+      "sha256": "c0d53fcc90cdc5aa160b78e5908ecf700c0c727bfb631d87d2b0ae29b6c5c326",
+      "bytes": 13027
+    },
+    "ranking_schema": {
+      "path": "data/processed/ranking/feature_schema.json",
+      "sha256": "7c9428989cc8ee77d4fc17b1b1f9d97cb3675fe0be3dcfd6c50e4f92601c9489",
+      "bytes": 5300
+    },
+    "test_eligibility": {
+      "path": "data/processed/temporal/article_eligibility.parquet",
+      "sha256": "214a1af15a8ff4f62b4b839f77b036494fcd202ded634ca18680a6e1306ceed3",
+      "bytes": 443300
+    }
+  },
+  "no_test_based_tuning": true
+}

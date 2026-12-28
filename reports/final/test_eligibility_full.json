@@ -1,0 +1,9 @@
+{
+  "impressions": 73152,
+  "all_positive_ids": 111383,
+  "eligible_positive_ids_after_history_exclusion": 85354,
+  "eligible_positive_coverage": 0.7663108373809289,
+  "history_excluded_positive_ids": 188,
+  "impressions_without_eligible_positive": 14012,
+  "catalogue_size": 51282
+}

@@ -1,0 +1,15 @@
+{
+  "selected_allocation": "pop70_content20_neural10",
+  "selected_percentages": {
+    "popularity": 70,
+    "content": 20,
+    "neural": 10
+  },
+  "criterion": "highest validation all-positive micro Recall@500; allocation name breaks ties",
+  "selected_recall_all_500": 0.09688995215311005,
+  "validation_impressions": 31393,
+  "eligible_articles": 47367,
+  "fallback": "all empty or unusable source histories use selected smoothed CTR",
+  "latency_scope": "warm source retrieval plus merge per impression; shared batch feature work apportioned; excludes artifact loading, Parquet decoding and metric accumulation",
+  "reserved_test_evaluated": false
+}

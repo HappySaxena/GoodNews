@@ -1,0 +1,50 @@
+{
+  "user_embedding": {
+    "p50_ms": 1.0941499785985798,
+    "p95_ms": 1.815669992356561,
+    "p99_ms": 2.5376330042490705
+  },
+  "candidate_retrieval": {
+    "p50_ms": 46.04999997536652,
+    "p95_ms": 61.81402998045086,
+    "p99_ms": 70.97850802761968
+  },
+  "feature_construction": {
+    "p50_ms": 9.447949996683747,
+    "p95_ms": 12.418204994173715,
+    "p99_ms": 14.612833996652624
+  },
+  "ranking": {
+    "p50_ms": 12.594049971085042,
+    "p95_ms": 16.682629985734817,
+    "p99_ms": 20.316675981739536
+  },
+  "reranking": {
+    "p50_ms": 14.053149992832914,
+    "p95_ms": 19.869540014769882,
+    "p99_ms": 23.63251700182445
+  },
+  "complete_pipeline": {
+    "p50_ms": 75.84664999740198,
+    "p95_ms": 126.40965000318825,
+    "p99_ms": 188.91945602081245
+  },
+  "scope": "observed warm CPU wall clock on fixed 2048 test impressions; complete pipeline measured directly",
+  "rss_start_bytes": 785207296,
+  "rss_peak_sampled_bytes": 813645824,
+  "hardware": {
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cores": 12,
+    "physical_cores": 8,
+    "ram_bytes": 16870006784,
+    "torch_threads": 4,
+    "cuda": false
+  },
+  "artifact_sizes_bytes": {
+    "test_flatip": 13128237,
+    "lambdamart": 401819,
+    "pointwise_lightgbm": 764558,
+    "two_tower_checkpoint": 78582923
+  },
+  "complete_pipeline_scope": "direct warm FinalFeedService wall clock on the same 2048 fixed test histories; excludes artifact loading, Parquet decoding and metric accumulation"
+}

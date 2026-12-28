@@ -1,0 +1,47 @@
+{
+  "source_version": "phase4b-v1",
+  "allocations": {
+    "pop100": [
+      100,
+      0,
+      0
+    ],
+    "pop80_content10_neural10": [
+      80,
+      10,
+      10
+    ],
+    "pop70_content20_neural10": [
+      70,
+      20,
+      10
+    ],
+    "pop50_content30_neural20": [
+      50,
+      30,
+      20
+    ],
+    "pop34_content33_neural33": [
+      34,
+      33,
+      33
+    ]
+  },
+  "budgets": [
+    100,
+    200,
+    500
+  ],
+  "popularity_counts_sha256": "08655d0a4d9850940fbb00ed7f1c662082e223d9c258e8aa2340e01658a30190",
+  "content_index_sha256": "ed93e2604c07cd04d41342e966129fd84609e282f88c52cac5443a940832c533",
+  "content_text_sha256": "d7209a01634a7ffadd3b569097c8e1993bcd3391860be50fd21c12c7cef21250",
+  "checkpoint_sha256": "35c807b3eb7a17354a938d59de146c24dd56b8c1a87964e387d650ffac7b3a57",
+  "faiss_index_sha256": "3d7cc61c8c1978184c9a633825faac00751dc7001faee394eb1819cd4775c441",
+  "split_metadata_sha256": "21c9f37545e13c55f4707f5413f3930d303a378b38402770fcf7a8d1362226e6",
+  "popularity_selection_sha256": "f05c4b72bb5312843f372a59039e0264ae49d1311e5b800201e16f7f880a5a36",
+  "content_categories_sha256": "1e6117c5adaa9a6c2d85a3c896cbe4dbcded244723071a0d7fa72b84496e7f51",
+  "content_vectorizer_sha256": "828dee078eaa45a6312c1d624fe538f35886f89686af42745163e56b9e394bee",
+  "content_encoder_sha256": "9b91101611f38c95cca1319cdf6bbfb514047d04765023a0a6998a4ae96b9034",
+  "content_selection_sha256": "6297ac649156467dae76c6f4ed530b3ff8029aee44ce13154278e4207b4e9918",
+  "faiss_selection_sha256": "468a65ced6f9ead18842494061a0fcda910cecf1074ea7b29afb99027ef9b6b4"
+}

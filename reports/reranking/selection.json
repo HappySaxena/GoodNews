@@ -1,0 +1,47 @@
+{
+  "primary_ranker": "lambdamart",
+  "selected_strategy": "mmr_0.85",
+  "selection_rule": "maximize ILD@10 among configurations with >0 ILD gain and <=0.1% relative NDCG@10 loss; otherwise relevance",
+  "configurations": {
+    "relevance": {
+      "strategy": "relevance",
+      "lambda_weight": 1.0,
+      "max_per_category": null
+    },
+    "mmr_1.00": {
+      "strategy": "mmr",
+      "lambda_weight": 1.0,
+      "max_per_category": null
+    },
+    "mmr_0.85": {
+      "strategy": "mmr",
+      "lambda_weight": 0.85,
+      "max_per_category": null
+    },
+    "mmr_0.70": {
+      "strategy": "mmr",
+      "lambda_weight": 0.7,
+      "max_per_category": null
+    },
+    "mmr_0.50": {
+      "strategy": "mmr",
+      "lambda_weight": 0.5,
+      "max_per_category": null
+    },
+    "category_cap_2": {
+      "strategy": "category",
+      "lambda_weight": 1.0,
+      "max_per_category": 2
+    },
+    "category_cap_3": {
+      "strategy": "category",
+      "lambda_weight": 1.0,
+      "max_per_category": 3
+    }
+  },
+  "long_tail_definition": "frozen temporal-train prior exposures <=10",
+  "diversity_definition": "1 minus mean frozen TF-IDF cosine among pairs with both vectors; missing-vector pairs excluded",
+  "evaluation_groups": 31393,
+  "evaluation_candidates": 1264253,
+  "reserved_test_evaluated": false
+}

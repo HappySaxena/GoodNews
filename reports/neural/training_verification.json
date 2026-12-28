@@ -1,0 +1,16 @@
+{
+  "checkpoint_epoch": 5,
+  "article_embeddings_shape": [
+    47367,
+    64
+  ],
+  "saved_embeddings_match_reloaded_checkpoint": true,
+  "repeated_inference_identical": true,
+  "article_embeddings_user_independent": true,
+  "history_exclusion_verified": true,
+  "empty_history_fallback_verified": true,
+  "item_first_layer_weight_l2_change": 25.131179809570312,
+  "user_first_layer_weight_l2_change": 7.068249702453613,
+  "article_embedding_component_std": 0.1237487867474556,
+  "final_test_evaluated": false
+}

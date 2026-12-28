@@ -1,0 +1,1 @@
+"""Local GoodNews research API."""

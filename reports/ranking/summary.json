@@ -1,0 +1,703 @@
+{
+  "train": {
+    "impressions": 125572,
+    "candidates": 4579191,
+    "clicks": 187856,
+    "nonclicks": 4391335,
+    "ctr": 0.04102384023728209,
+    "negative_to_positive_ratio": 23.3760699684865,
+    "empty_history_impressions": 2437,
+    "timestamp_tie_groups": 20377,
+    "largest_timestamp_group": 6,
+    "group_size_min": 2,
+    "group_size_median": 24.0,
+    "group_size_max": 299,
+    "missing": {
+      "article_metadata": 0,
+      "abstract": 201615,
+      "first_observation": 15825
+    },
+    "numeric": {
+      "tfidf_cosine": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 0.01994117255121471,
+        "std": 0.029794907647249062,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "category_affinity": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 0.15879348033290183,
+        "std": 0.19457355010413804,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "subcategory_affinity": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 0.03951778555850045,
+        "std": 0.08339145491455759,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "history_length": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 35.370192245748214,
+        "std": 42.50175695625552,
+        "min": 0.0,
+        "max": 558.0
+      },
+      "unique_history_categories": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 7.219500780814777,
+        "std": 3.46701488071678,
+        "min": 0.0,
+        "max": 15.0
+      },
+      "prior_exposures": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 2416.590156208815,
+        "std": 2897.2185635469664,
+        "min": 0.0,
+        "max": 23034.0
+      },
+      "prior_clicks": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 144.9366864146964,
+        "std": 349.7820615994345,
+        "min": 0.0,
+        "max": 4316.0
+      },
+      "smoothed_historical_ctr": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 0.045756157615379205,
+        "std": 0.046777599950320777,
+        "min": 0.0023307032026526958,
+        "max": 0.5806276043841287
+      },
+      "log1p_prior_exposures": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 6.899845548505956,
+        "std": 1.6935038643311957,
+        "min": 0.0,
+        "max": 10.044770077370018
+      },
+      "log1p_prior_clicks": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 3.5680016613032857,
+        "std": 1.7771258464343644,
+        "min": 0.0,
+        "max": 8.370315995555478
+      },
+      "title_length": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 10.862950246015071,
+        "std": 3.5494751483154356,
+        "min": 2.0,
+        "max": 35.0
+      },
+      "abstract_length": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 25.600668764417122,
+        "std": 20.157083590795075,
+        "min": 0.0,
+        "max": 401.0
+      },
+      "hour_of_day": {
+        "count": 4579191,
+        "missing": 0,
+        "mean": 10.770187572433645,
+        "std": 4.893151630262811,
+        "min": 0.0,
+        "max": 23.0
+      },
+      "hours_since_first_observed": {
+        "count": 4563366,
+        "missing": 15825,
+        "mean": 24.26139147378639,
+        "std": 22.882774507045113,
+        "min": 0.0002777777777777778,
+        "max": 116.575
+      }
+    },
+    "histograms": {
+      "tfidf_cosine": {
+        "edges": [
+          0,
+          0.001,
+          0.01,
+          0.05,
+          0.1,
+          0.2,
+          0.4,
+          0.6,
+          0.8,
+          1.01
+        ],
+        "counts": [
+          1073579,
+          936747,
+          2179133,
+          308430,
+          66623,
+          12205,
+          1603,
+          520,
+          351
+        ]
+      },
+      "category_affinity": {
+        "edges": [
+          0,
+          0.001,
+          0.05,
+          0.1,
+          0.25,
+          0.5,
+          0.75,
+          1.01
+        ],
+        "counts": [
+          1360505,
+          480669,
+          568406,
+          1016469,
+          774584,
+          296464,
+          82094
+        ]
+      },
+      "history_length": {
+        "edges": [
+          0,
+          1,
+          6,
+          21,
+          51,
+          101,
+          501,
+          100000
+        ],
+        "counts": [
+          88851,
+          592713,
+          1549647,
+          1347729,
+          681335,
+          317788,
+          1128
+        ]
+      },
+      "prior_exposures": {
+        "edges": [
+          0,
+          1,
+          2,
+          6,
+          21,
+          101,
+          1001,
+          10000000
+        ],
+        "counts": [
+          16833,
+          14044,
+          42539,
+          94604,
+          271512,
+          1507401,
+          2632258
+        ]
+      },
+      "smoothed_historical_ctr": {
+        "edges": [
+          0,
+          0.01,
+          0.02,
+          0.04,
+          0.06,
+          0.1,
+          0.2,
+          0.5,
+          1.01
+        ],
+        "counts": [
+          180963,
+          776398,
+          1877434,
+          888153,
+          548733,
+          211269,
+          93894,
+          2347
+        ]
+      },
+      "title_length": {
+        "edges": [
+          0,
+          1,
+          6,
+          11,
+          16,
+          21,
+          31,
+          1000
+        ],
+        "counts": [
+          0,
+          181146,
+          2140292,
+          1863482,
+          340414,
+          48419,
+          5438
+        ]
+      },
+      "abstract_length": {
+        "edges": [
+          0,
+          1,
+          11,
+          31,
+          61,
+          101,
+          201,
+          10000
+        ],
+        "counts": [
+          201615,
+          690415,
+          2574394,
+          705164,
+          385302,
+          22117,
+          184
+        ]
+      }
+    },
+    "top_categories": [
+      [
+        "news",
+        1277846
+      ],
+      [
+        "lifestyle",
+        497389
+      ],
+      [
+        "sports",
+        482243
+      ],
+      [
+        "finance",
+        441529
+      ],
+      [
+        "entertainment",
+        283292
+      ],
+      [
+        "foodanddrink",
+        275480
+      ],
+      [
+        "health",
+        241345
+      ],
+      [
+        "travel",
+        234433
+      ],
+      [
+        "autos",
+        211204
+      ],
+      [
+        "music",
+        201596
+      ]
+    ],
+    "history_contains_candidate_rows": 13329
+  },
+  "validation": {
+    "impressions": 31393,
+    "candidates": 1264253,
+    "clicks": 48488,
+    "nonclicks": 1215765,
+    "ctr": 0.038353082808583405,
+    "negative_to_positive_ratio": 25.07352334598251,
+    "empty_history_impressions": 801,
+    "timestamp_tie_groups": 5353,
+    "largest_timestamp_group": 6,
+    "group_size_min": 2,
+    "group_size_median": 26.0,
+    "group_size_max": 295,
+    "missing": {
+      "article_metadata": 0,
+      "abstract": 45168,
+      "first_observation": 375506
+    },
+    "numeric": {
+      "tfidf_cosine": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 0.019661245065574068,
+        "std": 0.02821828485596938,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "category_affinity": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 0.14520964603696349,
+        "std": 0.1872208417446098,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "subcategory_affinity": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 0.03580615655357211,
+        "std": 0.07870100676598624,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "history_length": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 36.02000944431217,
+        "std": 44.612636128353664,
+        "min": 0.0,
+        "max": 558.0
+      },
+      "unique_history_categories": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 7.226425406939908,
+        "std": 3.5037731417877214,
+        "min": 0.0,
+        "max": 15.0
+      },
+      "prior_exposures": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 656.7587168074745,
+        "std": 1729.0804101778012,
+        "min": 0.0,
+        "max": 23035.0
+      },
+      "prior_clicks": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 25.639546040230872,
+        "std": 95.00861847573199,
+        "min": 0.0,
+        "max": 2267.0
+      },
+      "smoothed_historical_ctr": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 0.04149958572521338,
+        "std": 0.017844433636227917,
+        "min": 0.003074248878452498,
+        "max": 0.3610081678626177
+      },
+      "log1p_prior_exposures": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 2.678195496615328,
+        "std": 3.030389285261752,
+        "min": 0.0,
+        "max": 10.044813488626563
+      },
+      "log1p_prior_clicks": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 1.13408359890811,
+        "std": 1.7909243760576343,
+        "min": 0.0,
+        "max": 7.7266536648476425
+      },
+      "title_length": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 11.288408253727695,
+        "std": 3.5862564445488507,
+        "min": 2.0,
+        "max": 35.0
+      },
+      "abstract_length": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 24.346903665642873,
+        "std": 18.680932958270546,
+        "min": 0.0,
+        "max": 345.0
+      },
+      "hour_of_day": {
+        "count": 1264253,
+        "missing": 0,
+        "mean": 10.883158671563367,
+        "std": 4.955110168382572,
+        "min": 0.0,
+        "max": 23.0
+      },
+      "hours_since_first_observed": {
+        "count": 888747,
+        "missing": 375506,
+        "mean": 38.9325782828084,
+        "std": 37.79171037707362,
+        "min": 0.29333333333333333,
+        "max": 143.9325
+      }
+    },
+    "histograms": {
+      "tfidf_cosine": {
+        "edges": [
+          0,
+          0.001,
+          0.01,
+          0.05,
+          0.1,
+          0.2,
+          0.4,
+          0.6,
+          0.8,
+          1.01
+        ],
+        "counts": [
+          300337,
+          256406,
+          601499,
+          84655,
+          18030,
+          2885,
+          258,
+          109,
+          74
+        ]
+      },
+      "category_affinity": {
+        "edges": [
+          0,
+          0.001,
+          0.05,
+          0.1,
+          0.25,
+          0.5,
+          0.75,
+          1.01
+        ],
+        "counts": [
+          404395,
+          142788,
+          159500,
+          273740,
+          193198,
+          70135,
+          20497
+        ]
+      },
+      "history_length": {
+        "edges": [
+          0,
+          1,
+          6,
+          21,
+          51,
+          101,
+          501,
+          100000
+        ],
+        "counts": [
+          31591,
+          163644,
+          415766,
+          377269,
+          185573,
+          90114,
+          296
+        ]
+      },
+      "prior_exposures": {
+        "edges": [
+          0,
+          1,
+          2,
+          6,
+          21,
+          101,
+          1001,
+          10000000
+        ],
+        "counts": [
+          383855,
+          168872,
+          222631,
+          85791,
+          30060,
+          161740,
+          211304
+        ]
+      },
+      "smoothed_historical_ctr": {
+        "edges": [
+          0,
+          0.01,
+          0.02,
+          0.04,
+          0.06,
+          0.1,
+          0.2,
+          0.5,
+          1.01
+        ],
+        "counts": [
+          24158,
+          70891,
+          306061,
+          783419,
+          52705,
+          26963,
+          56,
+          0
+        ]
+      },
+      "title_length": {
+        "edges": [
+          0,
+          1,
+          6,
+          11,
+          16,
+          21,
+          31,
+          1000
+        ],
+        "counts": [
+          0,
+          31933,
+          551392,
+          557899,
+          93223,
+          29779,
+          27
+        ]
+      },
+      "abstract_length": {
+        "edges": [
+          0,
+          1,
+          11,
+          31,
+          61,
+          101,
+          201,
+          10000
+        ],
+        "counts": [
+          45168,
+          192961,
+          733168,
+          202341,
+          87196,
+          3153,
+          266
+        ]
+      }
+    },
+    "top_categories": [
+      [
+        "news",
+        313192
+      ],
+      [
+        "lifestyle",
+        158051
+      ],
+      [
+        "finance",
+        123142
+      ],
+      [
+        "sports",
+        109983
+      ],
+      [
+        "foodanddrink",
+        93902
+      ],
+      [
+        "travel",
+        80668
+      ],
+      [
+        "music",
+        67412
+      ],
+      [
+        "entertainment",
+        66638
+      ],
+      [
+        "health",
+        62743
+      ],
+      [
+        "autos",
+        60222
+      ]
+    ],
+    "history_contains_candidate_rows": 1085
+  },
+  "preprocessing": {
+    "train_fitted_articles": 47367,
+    "new_metadata_articles_transformed_without_refit": 3915,
+    "feature_dimensions": 30000,
+    "categorical_dimensions": 278
+  },
+  "historical_state": {
+    "train_end": "2019-11-13T20:36:19",
+    "initial_ctr_prior": 0.04,
+    "smoothing_alpha": 100.0,
+    "total_exposures": 4579191,
+    "total_clicks": 187856,
+    "articles_with_observation": 47367,
+    "scope": "temporal train only; exact timestamp ties committed together"
+  },
+  "model_features_ordered": [
+    "tfidf_cosine",
+    "category_affinity",
+    "subcategory_affinity",
+    "history_length",
+    "unique_history_categories",
+    "history_contains_candidate",
+    "prior_exposures",
+    "prior_clicks",
+    "smoothed_historical_ctr",
+    "log1p_prior_exposures",
+    "log1p_prior_clicks",
+    "title_length",
+    "abstract_length",
+    "missing_abstract",
+    "category",
+    "subcategory",
+    "hour_of_day",
+    "hours_since_first_observed",
+    "missing_first_observation",
+    "missing_article_metadata"
+  ],
+  "reserved_test_evaluated": false,
+  "ranking_model_trained": false
+}

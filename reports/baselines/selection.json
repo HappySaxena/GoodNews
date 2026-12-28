@@ -1,0 +1,13 @@
+{
+  "selected_strategy": "smoothed_ctr",
+  "selected_alpha": 100.0,
+  "criterion": "highest validation micro recall over all clicked candidates at K=100; strategy order resolves ties",
+  "selected_micro_recall_all_at_100": 0.033884672496287745,
+  "train_global_ctr": 0.04102384023728209,
+  "eligible_catalogue_size": 47367,
+  "tail_definition": "bottom 80% of eligible IDs by temporal-train exposure count; article ID breaks ties",
+  "head_definition": "top 1% of eligible IDs by temporal-train exposure count; article ID breaks ties",
+  "history_exclusion": "exclude every article ID in that impression's original pre-impression click history",
+  "test_evaluated": false,
+  "latency_scope": "top-500 recommendation IDs only, warm in-memory model; excludes artifact loading and title lookup"
+}
