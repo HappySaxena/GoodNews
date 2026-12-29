@@ -131,3 +131,16 @@ def test_proxy_peer_allowlist_ignores_forwarded_headers(tmp_path):
         assert trusted.get("/health/ready").status_code == 200
     with TestClient(app, client=("172.28.52.4", 12345)) as outsider:
         assert outsider.get("/health/ready", headers={"X-Forwarded-For": "127.0.0.1"}).status_code == 403
+
+
+def test_public_api_rate_limit_leaves_health_available(tmp_path):
+    app = create_app(Settings(tmp_path, tmp_path / "rate.sqlite", synthetic_demo=True,
+                              rate_limit_per_minute=2))
+    with TestClient(app) as client:
+        assert client.get("/api/session").status_code == 200
+        assert client.get("/api/articles").status_code == 200
+        assert client.get("/api/articles").status_code == 200
+        response = client.get("/api/articles")
+        assert response.status_code == 429
+        assert response.headers["Retry-After"] == "60"
+        assert client.get("/health/ready").status_code == 200

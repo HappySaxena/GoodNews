@@ -7,12 +7,13 @@ import logging
 import os
 import re
 import threading
+from collections import deque
 from ipaddress import ip_address, ip_network
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from time import perf_counter
+from time import monotonic, perf_counter
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
@@ -39,6 +40,7 @@ class Settings:
     allowed_client_cidrs: tuple[str, ...] = ("127.0.0.0/8", "::1/128")
     synthetic_demo: bool = False
     database_url: str | None = None
+    rate_limit_per_minute: int = 0
 
     @classmethod
     def from_env(cls):
@@ -49,6 +51,9 @@ class Settings:
         ttl = int(os.getenv("SESSION_TTL_DAYS", "30"))
         if ttl <= 0:
             raise ValueError("SESSION_TTL_DAYS must be positive")
+        rate_limit = int(os.getenv("GOODNEWS_RATE_LIMIT_PER_MINUTE", "0"))
+        if rate_limit < 0:
+            raise ValueError("GOODNEWS_RATE_LIMIT_PER_MINUTE must be nonnegative")
         origins = tuple(value.strip() for value in os.getenv("GOODNEWS_CORS_ORIGINS",
             "http://localhost:5173,http://127.0.0.1:5173").split(",") if value.strip())
         cidrs = tuple(value.strip() for value in os.getenv("GOODNEWS_ALLOWED_CLIENT_CIDRS",
@@ -60,7 +65,7 @@ class Settings:
         return cls(root, db, ttl, os.getenv("GOODNEWS_COOKIE_SECURE", "false").lower() in ("1", "true", "yes"),
                    cors_origins=origins, allowed_client_cidrs=cidrs,
                    synthetic_demo=os.getenv("GOODNEWS_SYNTHETIC_DEMO", "false").lower() in ("1", "true", "yes"),
-                   database_url=os.getenv("DATABASE_URL"))
+                   database_url=os.getenv("DATABASE_URL"), rate_limit_per_minute=rate_limit)
 
 
 def _utc(epoch):
@@ -175,6 +180,8 @@ def create_app(settings: Settings | None = None):
                   lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins),
                        allow_credentials=True, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+    rate_lock = threading.Lock()
+    rate_windows: dict[str, deque[float]] = {}
 
     @app.middleware("http")
     async def local_and_log(request: Request, call_next):
@@ -186,6 +193,19 @@ def create_app(settings: Settings | None = None):
             allowed = False
         if not allowed:
             return JSONResponse(status_code=403, content={"detail": "local access only"})
+        if settings.rate_limit_per_minute and request.url.path.startswith("/api/"):
+            identity = host + ":" + request.cookies.get(settings.cookie_name, "")
+            now = monotonic()
+            with rate_lock:
+                if len(rate_windows) > 10_000:
+                    rate_windows.clear()
+                window = rate_windows.setdefault(identity, deque())
+                while window and window[0] <= now - 60:
+                    window.popleft()
+                if len(window) >= settings.rate_limit_per_minute:
+                    return JSONResponse(status_code=429, content={"detail": "request rate limit exceeded"},
+                                        headers={"Retry-After": "60"})
+                window.append(now)
         tick = perf_counter()
         try:
             response = await call_next(request)
