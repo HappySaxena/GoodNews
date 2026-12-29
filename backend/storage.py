@@ -137,7 +137,7 @@ class SessionStore:
                 raise PermissionError("article was not returned to this session in this impression")
             existing = db.execute("SELECT session_id, impression_id, article_id, event_type FROM events WHERE event_id=?", (event_id,)).fetchone()
             if existing:
-                if tuple(existing) != (token, impression_id, article_id, event_type):
+                if tuple(existing[key] for key in ("session_id", "impression_id", "article_id", "event_type")) != (token, impression_id, article_id, event_type):
                     raise ValueError("event ID is already bound to another payload")
                 return "duplicate"
             already = db.execute("SELECT 1 FROM events WHERE session_id=? AND impression_id=? AND article_id=? AND event_type=?",

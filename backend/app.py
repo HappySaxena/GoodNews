@@ -38,6 +38,7 @@ class Settings:
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
     allowed_client_cidrs: tuple[str, ...] = ("127.0.0.0/8", "::1/128")
     synthetic_demo: bool = False
+    database_url: str | None = None
 
     @classmethod
     def from_env(cls):
@@ -58,7 +59,8 @@ class Settings:
             ip_network(cidr, strict=False)
         return cls(root, db, ttl, os.getenv("GOODNEWS_COOKIE_SECURE", "false").lower() in ("1", "true", "yes"),
                    cors_origins=origins, allowed_client_cidrs=cidrs,
-                   synthetic_demo=os.getenv("GOODNEWS_SYNTHETIC_DEMO", "false").lower() in ("1", "true", "yes"))
+                   synthetic_demo=os.getenv("GOODNEWS_SYNTHETIC_DEMO", "false").lower() in ("1", "true", "yes"),
+                   database_url=os.getenv("DATABASE_URL"))
 
 
 def _utc(epoch):
@@ -141,7 +143,11 @@ def create_app(settings: Settings | None = None):
         app.state.error = None
         app.state.model_lock = threading.RLock()
         try:
-            app.state.store = SessionStore(settings.db_path, settings.ttl_days)
+            if settings.database_url:
+                from backend.postgres_storage import PostgresSessionStore
+                app.state.store = PostgresSessionStore(settings.database_url, settings.ttl_days)
+            else:
+                app.state.store = SessionStore(settings.db_path, settings.ttl_days)
             app.state.store.cleanup_expired()
             if settings.synthetic_demo:
                 from backend.synthetic import load_synthetic
@@ -159,6 +165,9 @@ def create_app(settings: Settings | None = None):
             app.state.error = str(exc)
             LOGGER.exception("frozen artifacts unavailable")
         yield
+        store = getattr(app.state, "store", None)
+        if store is not None and hasattr(store, "close"):
+            store.close()
 
     app = FastAPI(title="GoodNews Synthetic Demo API" if settings.synthetic_demo else "GoodNews Historical Research API",
                   version="1.0.0", description=("Fictional articles and deterministic rules; no research dataset or trained models."

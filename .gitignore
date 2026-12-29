@@ -55,6 +55,7 @@ reports/frontend/*
 reports/production/*
 !reports/production/api_http_benchmark.json
 !reports/production/synthetic_browser_verification.json
+!reports/production/research_deployment_feasibility.md
 !reports/final_project_report.md
 *.zip
 *.parquet
