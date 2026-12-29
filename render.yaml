@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: goodnews-synthetic-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.public-demo
+    dockerContext: .
+    healthCheckPath: /health/ready
+    envVars:
+      - key: GOODNEWS_SYNTHETIC_DEMO
+        value: "true"
+      - key: GOODNEWS_COOKIE_SECURE
+        value: "true"
+      - key: SESSION_TTL_DAYS
+        value: "30"
