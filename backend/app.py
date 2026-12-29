@@ -94,6 +94,13 @@ def _load_frozen(settings):
     from pulserank.ranking_features import HistoricalState, RankingFeatureBuilder
     from pulserank.reranking import FeedReranker, FinalFeedService, RerankConfig
     root = settings.root
+    bundle_manifest = root / "bundle_manifest.json"
+    if bundle_manifest.exists():
+        bundle = json.loads(bundle_manifest.read_text(encoding="utf-8"))
+        for entry in bundle["files"]:
+            path = (root / entry["path"]).resolve()
+            if not path.is_relative_to(root) or path.stat().st_size != entry["bytes"] or sha256(path) != entry["sha256"]:
+                raise ValueError(f"private inference bundle checksum differs: {entry['path']}")
     manifest = json.loads((root / "reports/final/frozen_configuration.json").read_text(encoding="utf-8"))
     selected = manifest["selected"]
     if (selected["popularity"]["scorer"], selected["content"]["text_weight"],

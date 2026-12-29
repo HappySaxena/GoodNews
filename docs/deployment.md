@@ -1,10 +1,58 @@
 # Deployment preparation
 
+## Live deployments
+
+GoodNews currently has two distinct live deployments:
+
+1. **Real MIND historical research deployment (Modal + Neon PostgreSQL):** [`https://happysaxena--goodnews-historical-research-web.us-east.modal.run`](https://happysaxena--goodnews-historical-research-web.us-east.modal.run)
+   - Serves the full frozen Phase 7 pipeline (70/20/10 multi-source retrieval → 500 candidates → LambdaMART → MMR λ=0.85) over the **51,282-article** MIND-small test-eligible catalogue (`model_version: 545bc50a49199bee`, `index_version: 407b4a1c69e78a5d`, `historical_research_data: true`).
+   - Private inference bundle (`213,753,886` bytes, 35 files + `bundle_manifest.json`) is mounted read-only at `/app/private/bundle` from Modal volume `goodnews-research-inference`.
+   - Durable anonymous sessions, clicks, impressions, and events persist in Neon PostgreSQL via the `goodnews-neon` Modal secret (`DATABASE_URL`).
+   - Same-origin FastAPI + React/TypeScript build (`modal_research.py`: 1 CPU, 2048 MiB RAM, `min_containers=0`, `max_containers=1`, `scaledown_window=30`, `GOODNEWS_RATE_LIMIT_PER_MINUTE=120`, `GOODNEWS_COOKIE_SECURE=true`).
+2. **Synthetic demo (Render):** [`https://goodnews-synthetic-demo.onrender.com`](https://goodnews-synthetic-demo.onrender.com)
+   - Serves 30 fictional articles with deterministic category rules (`GOODNEWS_SYNTHETIC_DEMO=true`, `model_version: synthetic-rules-v1`) and ephemeral local SQLite storage. Remains separate and unaffected.
+
+## Modal research deployment, diagnostics, and operations
+
+### Root cause and resolution of the initial HTTP 503
+
+The initial deployment of `goodnews-historical-research` (`ap-WHd4VrNIT2PJR5ZFrKXBYS`, v1) returned HTTP `503` on `/health`. Modal application logs showed:
+
+- `src/pulserank/multisource.py` imported `load_trained_retriever` at module top level from `pulserank.train_two_tower`, which imported `matplotlib` at module top level. Because `matplotlib` is a `dev` dependency excluded from the serving image in `modal_research.py`, `_load_frozen()` raised `ModuleNotFoundError: No module named 'matplotlib'`, leaving `app.state.ready = False`.
+- Inspection also revealed that `frontend/dist` had been built locally without `VITE_API_BASE_URL`, baking `http://127.0.0.1:8000` into the JS bundle instead of using same-origin `/api/...` calls. (In Windows PowerShell, `$env:VITE_API_BASE_URL=""` unsets the environment variable; setting `$env:VITE_API_BASE_URL="/"` causes `frontend/src/api.ts` to strip the trailing slash and produce `""`.)
+
+**Fixes applied:**
+- Moved `from pulserank.train_two_tower import load_trained_retriever` inside `load_selected()` in `src/pulserank/multisource.py` and added a regression test in `tests/test_multisource.py`.
+- Rebuilt `frontend/dist` with `VITE_API_BASE_URL="/"` so the SPA uses same-origin requests.
+
+### Redeployment, monitoring, rollback, and cost control
+
+```powershell
+# 1. Build same-origin frontend bundle (PowerShell: "/" strips to "" in api.ts)
+Push-Location frontend
+$env:VITE_API_BASE_URL = "/"
+npm.cmd run lint
+npm.cmd run test
+npm.cmd run build
+Pop-Location
+
+# 2. Verify Python suite before deploying
+python -m pytest -q
+
+# 3. Redeploy to Modal (reuses existing app, volume, secret, and cached base image layers)
+$modal = "$env:APPDATA\Python\Python311\Scripts\modal.exe"
+& $modal deploy modal_research.py
+```
+
+- **Monitoring:** `& $modal app info goodnews-historical-research`, `& $modal app stats goodnews-historical-research`, `& $modal app logs goodnews-historical-research --tail 100`.
+- **Rollback:** `& $modal app history goodnews-historical-research` to list deployment versions, then `& $modal app rollback goodnews-historical-research <version>` (or `modal app stop goodnews-historical-research` to take the endpoint offline immediately).
+- **Cost control:** Keep `min_containers=0`, `max_containers=1`, and `scaledown_window=30` in `modal_research.py`; do not poll `/health` on a schedule (which prevents scale-to-zero). Check spend with `& $modal billing summary` and `& $modal billing report --for "this month"`. Do not re-upload `goodnews-research-inference` unless bundle integrity changes.
+
 ## Neon project link
 
 The repository is linked locally to Neon project `jolly-truth-66243336` in organization `org-nameless-moon-34343199` using the official `neon init` command for Codex. `neon.ts`, root package manifests and project Codex skills are versioned. The generated `.env.local` and `.neon` files are ignored; they contain local credentials and branch selection. Codex MCP configuration was installed in the user profile. Restart Codex to load it.
 
-**Linking is configuration only.** The deployed synthetic backend still uses SQLite for anonymous sessions, and Render still has the ephemeral storage limitation described below. Switching the backend to Neon Postgres requires a session-store implementation, a secret `DATABASE_URL` configured on Render, migration and public verification. Do not commit the connection string or add it to frontend build variables.
+**Linking note:** The Render synthetic demo continues to use local SQLite (`GOODNEWS_SYNTHETIC_DEMO=true`), while the Modal real-MIND deployment uses the `goodnews-neon` Modal secret (`DATABASE_URL`) connected to Neon PostgreSQL. Do not commit `.env.local` or add `DATABASE_URL` to frontend build variables.
 
 ## Public synthetic demo (verified 2026-12-29)
 

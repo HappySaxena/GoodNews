@@ -61,3 +61,13 @@ def test_popularity_only_quota_matches_source_order():
     ranked = {"popularity": hits(0), "content": hits(20), "neural": hits(40)}
     ids, _ = retriever.merge([], ranked, 100, (100, 0, 0), details=False)
     assert ids == [hit.article_id for hit in ranked["popularity"][:100]]
+
+
+def test_serving_imports_do_not_require_matplotlib(monkeypatch):
+    import importlib
+    import sys
+
+    monkeypatch.setitem(sys.modules, "matplotlib", None)
+    sys.modules.pop("pulserank.multisource", None)
+    sys.modules.pop("pulserank.final_catalogue", None)
+    importlib.import_module("pulserank.final_catalogue")

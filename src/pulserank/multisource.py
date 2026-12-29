@@ -10,7 +10,6 @@ from pathlib import Path
 from pulserank.content import ArticleFeatures, ContentModel
 from pulserank.faiss_index import FaissArticleIndex, FaissRetriever
 from pulserank.popularity import KS, PopularityModel, load_artifact, load_eligible, load_titles
-from pulserank.train_two_tower import load_trained_retriever
 
 SOURCES = ("popularity", "content", "neural")
 ALLOCATIONS = {
@@ -163,6 +162,8 @@ def load_selected(processed=Path("data/processed"), artifacts=Path("artifacts"))
     content = ContentModel(ArticleFeatures.load(artifacts / "content"), popularity, "weighted", .75)
     root = artifacts / "two_tower"
     checkpoint = root / "training/base/best.pt"
+    from pulserank.train_two_tower import load_trained_retriever
+
     neural_base = load_trained_retriever(checkpoint, root, artifacts / "popularity", processed)
     index = FaissArticleIndex.load(artifacts / "faiss/flat", root / "training/base/best_article_embeddings.npy",
                                    root / "article_ids.json", checkpoint, root / "article_features.npy", eligible)

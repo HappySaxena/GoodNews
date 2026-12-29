@@ -1,10 +1,12 @@
 # GoodNews
 
-> **[Try Live Demo](https://goodnews-synthetic-demo.onrender.com)** · Fictional articles with category based recommendations. No account required. The trained MIND research system remains local and private. Free hosting may take about a minute to wake and may reset preferences and clicks after inactivity, restart, or redeploy.
+> **[Try Live Historical Research App (Modal)](https://happysaxena--goodnews-historical-research-web.us-east.modal.run)** · Full frozen MIND-small models (Two-Tower + FAISS FlatIP + TF-IDF + Smoothed CTR → LambdaMART → MMR λ=0.85, 51,282 articles) with Neon PostgreSQL anonymous sessions. Cold start after inactivity takes ~10–15 s while loading the private inference bundle.
+>
+> **[Try Live Synthetic Demo (Render)](https://goodnews-synthetic-demo.onrender.com)** · Fictional articles with deterministic category-based rules (30 fictional articles, SQLite, no MIND data or trained models). Free hosting may take about a minute to wake and may reset preferences and clicks after inactivity, restart, or redeploy.
 
 **Personalized Neural News Discovery** · *Discover what matters to you.*
 
-GoodNews is a local research system for historical news recommendation. It combines popularity, TF–IDF content matching and a two-tower neural retriever; LambdaMART orders 500 candidates and MMR selects a diverse feed of 10 or 20. A FastAPI service and React site provide anonymous sessions, search, reading history and an offline evaluation dashboard. The catalogue contains historical MIND research metadata, **not live news**. No online CTR lift is claimed.
+GoodNews is a personalized historical news recommendation system trained on Microsoft MIND-small. It combines popularity, TF–IDF content matching and a two-tower neural retriever; LambdaMART orders 500 candidates and MMR selects a diverse feed of 10 or 20. A FastAPI service and React site provide anonymous sessions, search, reading history and an offline evaluation dashboard. The catalogue contains historical MIND research metadata, **not live news**. No online CTR lift is claimed.
 
 ![GoodNews synthetic desktop demonstration](docs/images/synthetic-demo-desktop.png)
 
@@ -14,7 +16,7 @@ GoodNews is a local research system for historical news recommendation. It combi
 
 </details>
 
-The public demo and screenshots use **fictional synthetic articles and deterministic rules**. The local research edition uses frozen trained models and licensed MIND metadata. The demo does not serve the neural retrieval, LambdaMART, FAISS or MMR research models or their offline metrics. No MIND article text or historical user identities are included in the screenshots, public demo or Git repository.
+The Render public demo and screenshots above use **fictional synthetic articles and deterministic rules** (30 articles, SQLite). The Modal research deployment and local research edition serve the **frozen trained models and 51,282-article MIND-small test-eligible catalogue** from a private Modal volume (`goodnews-research-inference`) with durable anonymous sessions in Neon PostgreSQL (`goodnews-neon` secret). No MIND article text, raw logs, model weights, or historical user identities are committed to Git.
 
 ## System at a glance
 
@@ -105,7 +107,7 @@ The backend exposes `POST /api/sessions`, `GET /api/feed`, `GET /api/articles`, 
 
 ## Licensing, limits and next work
 
-[Microsoft's MIND page](https://msnews.github.io/) says downloads are for research under [Microsoft Research License Terms](https://github.com/msnews/MIND/blob/master/MSR%20License_Data.pdf). [Microsoft's dataset documentation](https://learn.microsoft.com/en-us/azure/open-datasets/dataset-microsoft-news) also says full article bodies are withheld because of licensing. Public redistribution or public serving rights for this research catalogue are not established here. Keep the research stack private and local; the separate synthetic mode is publicly deployed with fictional content and category rules.
+[Microsoft's MIND page](https://msnews.github.io/) says downloads are for research under [Microsoft Research License Terms](https://github.com/msnews/MIND/blob/master/MSR%20License_Data.pdf). [Microsoft's dataset documentation](https://learn.microsoft.com/en-us/azure/open-datasets/dataset-microsoft-news) also says full article bodies are withheld because of licensing. Appropriate permission for the intended MIND research deployment on Modal was obtained by the owner; private model/data artifacts remain on the private `goodnews-research-inference` Modal volume (never in Git or public endpoints), while the separate Render synthetic demo serves fictional content and category rules.
 
 Known limits include historical rather than current news, first-observation eligibility as a proxy for publication time, incomplete judgments for newly retrieved items, a weak held-out multi-source allocation relative to content alone, and rising latency under concurrency. Future work should secure explicit dataset and article rights before any public service, test capacity in containers, add authenticated operations and backups, and run a properly randomized online experiment before making user-outcome claims.
 
