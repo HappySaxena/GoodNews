@@ -1,0 +1,24 @@
+FROM node:22-alpine AS frontend
+WORKDIR /build
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+ENV VITE_API_BASE_URL=""
+RUN npm run build
+
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    GOODNEWS_SYNTHETIC_DEMO=true GOODNEWS_COOKIE_SECURE=true \
+    GOODNEWS_CORS_ORIGINS="" GOODNEWS_ALLOWED_CLIENT_CIDRS=0.0.0.0/0,::/0 \
+    GOODNEWS_FRONTEND_DIR=/app/frontend GOODNEWS_DB_PATH=/var/lib/goodnews/demo.sqlite
+WORKDIR /app
+RUN groupadd --system goodnews && useradd --system --gid goodnews goodnews \
+    && mkdir -p /var/lib/goodnews && chown goodnews:goodnews /var/lib/goodnews
+RUN pip install --no-cache-dir 'fastapi>=0.115,<1' 'uvicorn>=0.30'
+COPY backend/ ./backend/
+COPY --from=frontend /build/dist/ ./frontend/
+USER goodnews
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=8)"
+CMD ["sh", "-c", "exec uvicorn backend.app:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

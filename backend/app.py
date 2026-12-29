@@ -17,18 +17,13 @@ from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
-from backend.catalogue import ArticleCatalogue
 from backend.schemas import (ArticleDetail, ArticleListResponse, EventRequest, EventResponse,
                              FeedArticle, FeedResponse, HealthResponse, HistoryResponse,
                              ResetResponse, SessionCreate, SessionResponse)
 from backend.storage import SessionStore
-from pulserank.faiss_index import sha256
-from pulserank.final_catalogue import load_components
-from pulserank.lambdamart_ranker import LambdaMARTRanker
-from pulserank.ranking_features import HistoricalState, RankingFeatureBuilder
-from pulserank.reranking import FeedReranker, FinalFeedService, RerankConfig
 
 LOGGER = logging.getLogger("goodnews.api")
 
@@ -85,6 +80,12 @@ def _read_csv(path):
 
 
 def _load_frozen(settings):
+    from backend.catalogue import ArticleCatalogue
+    from pulserank.faiss_index import sha256
+    from pulserank.final_catalogue import load_components
+    from pulserank.lambdamart_ranker import LambdaMARTRanker
+    from pulserank.ranking_features import HistoricalState, RankingFeatureBuilder
+    from pulserank.reranking import FeedReranker, FinalFeedService, RerankConfig
     root = settings.root
     manifest = json.loads((root / "reports/final/frozen_configuration.json").read_text(encoding="utf-8"))
     selected = manifest["selected"]
@@ -368,6 +369,17 @@ def create_app(settings: Settings | None = None):
                 "catalogue": ("synthetic fictional demonstration; no trained model or research content"
                               if settings.synthetic_demo else "historical research news; not live news"),
                 "versions": state.versions}
+
+    frontend_dir = os.getenv("GOODNEWS_FRONTEND_DIR")
+    if frontend_dir:
+        frontend_path = Path(frontend_dir).resolve()
+        app.mount("/assets", StaticFiles(directory=frontend_path / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def frontend(path: str):
+            if path.startswith(("api/", "health", "docs", "openapi.json")):
+                raise HTTPException(404)
+            return FileResponse(frontend_path / "index.html")
 
     return app
 

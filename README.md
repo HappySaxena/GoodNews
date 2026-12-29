@@ -1,5 +1,7 @@
 # GoodNews
 
+> **Live demo status:** Public deployment is pending. No verified public URL exists yet. The fictional demo can be run locally; see [deployment preparation](docs/deployment.md). A “Try Live Demo” link will be added after the public site passes end-to-end checks.
+
 **Personalized Neural News Discovery** · *Discover what matters to you.*
 
 GoodNews is a local research system for historical news recommendation. It combines popularity, TF–IDF content matching and a two-tower neural retriever; LambdaMART orders 500 candidates and MMR selects a diverse feed of 10 or 20. A FastAPI service and React site provide anonymous sessions, search, reading history and an offline evaluation dashboard. The catalogue contains historical MIND research metadata, **not live news**. No online CTR lift is claimed.

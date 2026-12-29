@@ -1,5 +1,13 @@
 # Deployment preparation
 
+## Public deployment audit (2026-12-29)
+
+No public frontend or backend URL is configured in this repository. There is no GitHub Actions deployment workflow. GitHub CLI authentication is currently invalid, and no Render account is connected to this workspace, so no external service was created or verified. Phase 10 remains local preparation, not a completed public deployment.
+
+`backend/Dockerfile.public-demo` is a small, single-origin build of the existing React frontend and FastAPI synthetic backend. It installs only FastAPI and Uvicorn, and includes no MIND data, trained artifacts, research analytics or historical IDs. For a host with a persistent volume, mount it at `/var/lib/goodnews`, set `GOODNEWS_DB_PATH=/var/lib/goodnews/demo.sqlite`, `GOODNEWS_COOKIE_SECURE=true`, and use an HTTPS public URL. The health check is `/health/ready`; one process serves both the UI and API, so browser cookies remain same origin. The port uses the host's `PORT` variable. This image has not yet been run in Docker or deployed.
+
+Render's free web services spin down after inactivity and discard local filesystem changes on restart or spin down. A SQLite database on that tier therefore cannot meet 30 day inactivity session retention. Render persistent disks require a paid service. Do not attach paid resources without explicit approval. A durable external session store would be another option, but has not been implemented or verified. The public demo can only be called complete after durable storage and end-to-end validation are in place.
+
 GoodNews has two local Compose configurations. `compose.yaml` serves the **licensed historical research catalogue** from local bind mounts. `compose.demo.yaml` serves only **fictional articles with deterministic category rules** and mounts no research data or model artifacts. Neither configuration was publicly deployed in Phase 10. Both bind the frontend to loopback and keep the backend on a private Compose network.
 
 ## Prerequisites and commands
