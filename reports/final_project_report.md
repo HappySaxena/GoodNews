@@ -1,5 +1,7 @@
 # GoodNews Phase 10 — Production readiness and deployment preparation
 
+> **2026-12-29 addendum:** The separate fictional synthetic demo is publicly deployed at [goodnews-synthetic-demo.onrender.com](https://goodnews-synthetic-demo.onrender.com). Its readiness endpoint and public API/browser workflows passed verification. Render's free ephemeral storage can reset live sessions. The trained MIND research edition remains local and private. Statements below describe the original preparation milestone.
+
 **Date:** 2026-12-28
 **Status:** Local application and synthetic demonstration verified; Docker startup awaiting a machine with a Docker engine. No public deployment, model retraining or post-test tuning occurred.
 

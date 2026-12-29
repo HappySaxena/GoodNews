@@ -1,6 +1,6 @@
 # GoodNews
 
-> **Live demo status:** Public deployment is pending. No verified public URL exists yet. The fictional demo can be run locally; see [deployment preparation](docs/deployment.md). A “Try Live Demo” link will be added after the public site passes end-to-end checks.
+> **[Try Live Demo](https://goodnews-synthetic-demo.onrender.com)** · Fictional articles with category based recommendations. No account required. The trained MIND research system remains local and private. Free hosting may take about a minute to wake and may reset preferences and clicks after inactivity, restart, or redeploy.
 
 **Personalized Neural News Discovery** · *Discover what matters to you.*
 
@@ -14,7 +14,7 @@ GoodNews is a local research system for historical news recommendation. It combi
 
 </details>
 
-The screenshots use **fictional synthetic articles and deterministic rules**. The local research edition uses frozen trained models and licensed MIND metadata. No MIND article text or historical user identities are included in the screenshots or Git repository.
+The public demo and screenshots use **fictional synthetic articles and deterministic rules**. The local research edition uses frozen trained models and licensed MIND metadata. The demo does not serve the neural retrieval, LambdaMART, FAISS or MMR research models or their offline metrics. No MIND article text or historical user identities are included in the screenshots, public demo or Git repository.
 
 ## System at a glance
 
@@ -105,7 +105,7 @@ The backend exposes `POST /api/sessions`, `GET /api/feed`, `GET /api/articles`, 
 
 ## Licensing, limits and next work
 
-[Microsoft's MIND page](https://msnews.github.io/) says downloads are for research under [Microsoft Research License Terms](https://github.com/msnews/MIND/blob/master/MSR%20License_Data.pdf). [Microsoft's dataset documentation](https://learn.microsoft.com/en-us/azure/open-datasets/dataset-microsoft-news) also says full article bodies are withheld because of licensing. Public redistribution or public serving rights for this research catalogue are not established here. Keep the research stack private and local; the separate synthetic mode is prepared for demonstration, not publicly deployed.
+[Microsoft's MIND page](https://msnews.github.io/) says downloads are for research under [Microsoft Research License Terms](https://github.com/msnews/MIND/blob/master/MSR%20License_Data.pdf). [Microsoft's dataset documentation](https://learn.microsoft.com/en-us/azure/open-datasets/dataset-microsoft-news) also says full article bodies are withheld because of licensing. Public redistribution or public serving rights for this research catalogue are not established here. Keep the research stack private and local; the separate synthetic mode is publicly deployed with fictional content and category rules.
 
 Known limits include historical rather than current news, first-observation eligibility as a proxy for publication time, incomplete judgments for newly retrieved items, a weak held-out multi-source allocation relative to content alone, and rising latency under concurrency. Future work should secure explicit dataset and article rights before any public service, test capacity in containers, add authenticated operations and backups, and run a properly randomized online experiment before making user-outcome claims.
 
