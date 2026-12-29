@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, RefreshCw, Search, Sparkles } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { api, type Article, type Feed } from '../api'
+import { api, type ArticleList, type Feed } from '../api'
 import { useApp } from '../App'
-import { ArticleCard, SkeletonCards } from '../components/ArticleCard'
+import { ArticleCard, SkeletonCards, useArticleEvents } from '../components/ArticleCard'
 
 export function Home() {
   const { session, categories, historyCount, setSession, toast, feedKey, refreshFeed } = useApp()
+  const { openArticle } = useArticleEvents()
   const [feed, setFeed] = useState<Feed | null>(null)
-  const [popular, setPopular] = useState<Article[]>([])
+  const [popular, setPopular] = useState<ArticleList | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
@@ -25,7 +26,7 @@ export function Home() {
     let active = true
     setLoading(true); setError('')
     void Promise.all([api.feed(), api.popular()]).then(([nextFeed, nextPopular]) => {
-      if (active) { setFeed(nextFeed); setPopular(nextPopular.articles) }
+      if (active) { setFeed(nextFeed); setPopular(nextPopular) }
     }).catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : 'Feed unavailable') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
@@ -55,7 +56,7 @@ export function Home() {
       {error ? <div className="inline-state"><h3>We couldn't refresh your edition.</h3><p>{error}</p><button className="button primary" onClick={refreshFeed}>Try again <ArrowRight size={16}/></button></div> : loading ? <SkeletonCards/> : feed?.articles.length ? <><div className="feed-meta"><span><span className="live-dot"/> Personalized selection · {feed.articles.length} stories</span><span>{feed.historical_research_data ? 'Historical archive · Model' : 'Synthetic demo · Rules'} {feed.model_version}</span></div><div className="article-grid">{feed.articles.map((article, index) => <ArticleCard key={`${feed.impression_id}:${article.article_id}`} article={article} impressionId={feed.impression_id} featured={index === 0}/>)}</div></> : <div className="inline-state"><h3>No stories are available.</h3><p>Try refreshing your recommendations.</p><button className="button primary" onClick={refreshFeed}>Refresh feed</button></div>}
     </section>
 
-    <section className="container popular-section"><div className="section-heading compact-heading"><div><div className="section-kicker">{session.historical_research_data ? 'FROM THE ARCHIVE' : 'SYNTHETIC SELECTION'}</div><h2>{session.historical_research_data ? 'Popular in the research catalogue.' : 'Explore fictional stories.'}</h2><p>{session.historical_research_data ? 'Based on training-period smoothed click-through counts.' : 'A deterministic sample from the fictional catalogue; no popularity model.'}</p></div><Link className="text-link" to="/discover">Browse more <ArrowRight size={16}/></Link></div><div className="popular-list">{popular.map((article, index) => <Link to={`/articles/${article.article_id}`} className="popular-row" key={article.article_id}><span className="popular-number">{String(index + 1).padStart(2, '0')}</span><span><span className="popular-category">{article.category} / {article.subcategory}</span><strong>{article.title}</strong></span><ArrowUpRight size={20}/></Link>)}</div></section>
+    <section className="container popular-section"><div className="section-heading compact-heading"><div><div className="section-kicker">{session.historical_research_data ? 'FROM THE ARCHIVE' : 'SYNTHETIC SELECTION'}</div><h2>{session.historical_research_data ? 'Popular in the research catalogue.' : 'Explore fictional stories.'}</h2><p>{session.historical_research_data ? 'Based on training-period smoothed click-through counts.' : 'A deterministic sample from the fictional catalogue; no popularity model.'}</p></div><Link className="text-link" to="/discover">Browse more <ArrowRight size={16}/></Link></div><div className="popular-list">{(popular?.articles ?? []).map((article, index) => <Link to={`/articles/${article.article_id}`} className="popular-row" key={article.article_id} onClick={event => void openArticle(event, article.article_id, popular?.impression_id ?? undefined)}><span className="popular-number">{String(index + 1).padStart(2, '0')}</span><span><span className="popular-category">{article.category} / {article.subcategory}</span><strong>{article.title}</strong></span><ArrowUpRight size={20}/></Link>)}</div></section>
 
     {onboarding && <div className="modal-backdrop" role="presentation"><div className="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title"><button className="modal-close icon-button" aria-label="Skip onboarding" onClick={() => { localStorage.setItem(`goodnews-onboarding-skipped:${session.created_at}`, 'yes'); setOnboarding(false) }}><span>Skip</span> ×</button><div className="section-kicker"><Sparkles size={14}/> MAKE IT YOURS</div><h2 id="onboarding-title">What catches<br/><em>your eye?</em></h2><p>Pick a few interests to shape your first edition. Your choices stay in this anonymous browser session.</p><div className="interest-grid">{categories.slice(0, 16).map(category => <button key={category} type="button" className={`interest-chip ${selected.includes(category) ? 'selected' : ''}`} aria-pressed={selected.includes(category)} onClick={() => setSelected(current => current.includes(category) ? current.filter(item => item !== category) : current.length < 5 ? [...current, category] : current)}>{category}<span>{selected.includes(category) ? '✓' : '+'}</span></button>)}</div><div className="modal-bottom"><span>Choose up to five. You can reset later.</span><button className="button primary" onClick={() => void saveInterests()} disabled={saving}>{saving ? 'Saving…' : 'Create my edition'} <ArrowRight size={17}/></button></div></div></div>}
   </main>

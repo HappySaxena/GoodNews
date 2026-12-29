@@ -14,9 +14,9 @@ export const feedSchema = z.object({
   model_version: z.string(), index_version: z.string(), historical_research_data: z.boolean(), expires_at: z.string(),
 })
 export type Feed = z.infer<typeof feedSchema>
-export const listSchema = z.object({ articles: z.array(article), page: z.number().int(), page_size: z.number().int(), total: z.number().int(), categories: z.array(z.string()) })
+export const listSchema = z.object({ impression_id: z.string().uuid().nullable().optional(), articles: z.array(article), page: z.number().int(), page_size: z.number().int(), total: z.number().int(), categories: z.array(z.string()) })
 export type ArticleList = z.infer<typeof listSchema>
-export const detailSchema = article.extend({ related_articles: z.array(article) })
+export const detailSchema = article.extend({ impression_id: z.string().uuid().nullable().optional(), related_articles: z.array(article) })
 export const sessionSchema = z.object({ anonymous: z.literal(true), created_at: z.string(), expires_at: z.string(), onboarding_categories: z.array(z.string()), historical_research_data: z.boolean() })
 export type Session = z.infer<typeof sessionSchema>
 export const historySchema = z.object({ articles: z.array(article), count: z.number().int(), expires_at: z.string() })
@@ -63,7 +63,7 @@ export const api = {
   session: () => request('/api/session', sessionSchema),
   createSession: (categories: string[]) => request('/api/sessions', sessionSchema, { method: 'POST', body: JSON.stringify({ categories }) }),
   feed: (limit: 10 | 20 = 20) => request(`/api/feed?limit=${limit}`, feedSchema),
-  articles: (params: { q?: string; category?: string; page?: number; page_size?: number } = {}) => {
+  articles: (params: { q?: string; category?: string; page?: number; page_size?: number; track_impression?: boolean } = {}) => {
     const query = new URLSearchParams()
     Object.entries(params).forEach(([key, value]) => { if (value !== undefined && value !== '') query.set(key, String(value)) })
     return request(`/api/articles?${query}`, listSchema)
@@ -74,5 +74,5 @@ export const api = {
   reset: () => request('/api/preferences/reset', z.object({ history_cleared: z.literal(true), expires_at: z.string() }), { method: 'POST' }),
   analytics: () => request('/api/analytics', analyticsSchema),
   event: (impression_id: string, article_id: string, event_type: 'exposure' | 'click', event_id = crypto.randomUUID()) =>
-    request('/api/events', eventSchema, { method: 'POST', body: JSON.stringify({ impression_id, article_id, event_type, event_id }) }),
+    request('/api/events', eventSchema, { method: 'POST', keepalive: true, body: JSON.stringify({ impression_id, article_id, event_type, event_id }) }),
 }

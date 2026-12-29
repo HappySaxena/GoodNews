@@ -239,6 +239,13 @@ def create_app(settings: Settings | None = None):
         set_cookie(response, session)
         return session
 
+    def record_list_impression(state, session, items):
+        if not items:
+            return None
+        impression_id = uuid4()
+        state.store.record_impression(session["id"], str(impression_id), [item["article_id"] for item in items])
+        return impression_id
+
     @app.get("/health", response_model=HealthResponse, tags=["operations"])
     def health(request: Request, response: Response):
         state = request.app.state
@@ -318,11 +325,13 @@ def create_app(settings: Settings | None = None):
     @app.get("/api/articles", response_model=ArticleListResponse, tags=["articles"])
     def list_articles(request: Request, response: Response, q: str | None = Query(None, max_length=120),
                       category: str | None = Query(None, max_length=80),
-                      page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)):
+                      page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100),
+                      track_impression: bool = Query(True)):
         state = ready(request)
-        ensure(request, response)
+        session = ensure(request, response)
         items, total = state.catalogue.search(query=q, category=category, page=page, page_size=page_size)
-        return ArticleListResponse(articles=items, page=page, page_size=page_size,
+        impression_id = record_list_impression(state, session, items) if track_impression else None
+        return ArticleListResponse(impression_id=impression_id, articles=items, page=page, page_size=page_size,
                                    total=total, categories=state.catalogue.categories,
                                    historical_research_data=not settings.synthetic_demo)
 
@@ -332,19 +341,23 @@ def create_app(settings: Settings | None = None):
         session = ensure(request, response)
         history = [row["article_id"] for row in state.store.history(session["id"])]
         ids = state.service.retriever.popularity.recommend_ids(history, limit)
-        return ArticleListResponse(articles=[state.catalogue.get(nid) for nid in ids],
-                                   page=1, page_size=limit, total=len(ids),
+        items = [state.catalogue.get(nid) for nid in ids]
+        impression_id = record_list_impression(state, session, items)
+        return ArticleListResponse(impression_id=impression_id, articles=items,
+                                   page=1, page_size=limit, total=len(items),
                                    categories=state.catalogue.categories,
                                    historical_research_data=not settings.synthetic_demo)
 
     @app.get("/api/articles/{article_id}", response_model=ArticleDetail, tags=["articles"])
     def article_detail(article_id: str, request: Request, response: Response):
         state = ready(request)
-        ensure(request, response)
+        session = ensure(request, response)
         item = state.catalogue.get(article_id)
         if item is None:
             raise HTTPException(404, "article not found in historical research catalogue")
-        return ArticleDetail(**item, related_articles=state.catalogue.related(article_id),
+        related = state.catalogue.related(article_id)
+        impression_id = record_list_impression(state, session, related)
+        return ArticleDetail(**item, impression_id=impression_id, related_articles=related,
                              historical_research_data=not settings.synthetic_demo)
 
     @app.post("/api/events", response_model=EventResponse, tags=["feedback"])

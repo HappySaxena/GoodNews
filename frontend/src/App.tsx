@@ -37,7 +37,7 @@ function Shell() {
     try {
       // Establish the cookie before any other request; concurrent first requests would create separate sessions.
       const current = await api.session()
-      const [catalogue, history] = await Promise.all([api.articles({ page_size: 1 }), api.history()])
+      const [catalogue, history] = await Promise.all([api.articles({ page_size: 1, track_impression: false }), api.history()])
       setSession(current); setCategories(catalogue.categories); setHistoryCount(history.count)
     } catch (error) { setBootError(error instanceof Error ? error.message : 'Unable to load GoodNews.') }
     finally { setBusy(false) }

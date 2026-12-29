@@ -60,6 +60,7 @@ class FeedResponse(StrictModel):
 
 
 class ArticleListResponse(StrictModel):
+    impression_id: UUID | None = None
     articles: list[Article]
     page: int
     page_size: int
@@ -69,6 +70,7 @@ class ArticleListResponse(StrictModel):
 
 
 class ArticleDetail(Article):
+    impression_id: UUID | None = None
     related_articles: list[Article]
     historical_research_data: bool = True
 

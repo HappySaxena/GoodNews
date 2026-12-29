@@ -68,3 +68,28 @@ def test_rolling_thirty_day_expiry(tmp_path):
     now[0] += 30 * 86400
     replacement, created = store.resolve(original)
     assert created and replacement["id"] != original
+
+
+def test_five_distinct_clicks_persist_and_deduplicate(tmp_path):
+    now = [2000]
+    db = tmp_path / "five.sqlite"
+    store = SessionStore(db, ttl_days=30, clock=lambda: now[0])
+    token = store.create()["id"]
+    articles = ["N101", "N102", "N103", "N104", "N105"]
+    store.record_impression(token, "imp-1", articles[:2])
+    for aid in articles[:2]:
+        now[0] += 10
+        assert store.record_event(token, f"evt-{aid}", "imp-1", aid, "click") == "recorded"
+    # Subsequent impressions (e.g. popular, search, related) record additional distinct clicks
+    for idx, aid in enumerate(articles[2:], start=2):
+        now[0] += 10
+        store.record_impression(token, f"imp-{idx}", [aid])
+        assert store.record_event(token, f"evt-{aid}", f"imp-{idx}", aid, "click") == "recorded"
+    # Repeated click on the same (impression, article) returns duplicate
+    assert store.record_event(token, "evt-repeat-same-imp", "imp-1", "N101", "click") == "duplicate"
+    # Repeated click on an already-clicked article in a new impression updates timestamp without duplicating history
+    now[0] += 10
+    store.record_impression(token, "imp-repeat", ["N101"])
+    assert store.record_event(token, "evt-repeat-new-imp", "imp-repeat", "N101", "click") == "recorded"
+    reloaded = SessionStore(db, ttl_days=30, clock=lambda: now[0]).history(token)
+    assert [row["article_id"] for row in reloaded] == ["N102", "N103", "N104", "N105", "N101"]

@@ -144,3 +144,82 @@ def test_public_api_rate_limit_leaves_health_available(tmp_path):
         assert response.status_code == 429
         assert response.headers["Retry-After"] == "60"
         assert client.get("/health/ready").status_code == 200
+
+
+def test_five_distinct_clicks_across_surfaces_persist_and_personalize(client):
+    assert client.post("/api/sessions", json={"categories": []}).status_code == 200
+    feed1 = client.get("/api/feed?limit=20").json()
+    clicked_ids = [feed1["articles"][0]["article_id"]]
+    r1 = client.post("/api/events", json={
+        "event_id": str(uuid4()), "impression_id": feed1["impression_id"],
+        "article_id": clicked_ids[0], "event_type": "click",
+    })
+    assert r1.status_code == 200 and r1.json()["history_length"] == 1
+
+    # 2nd click from Popular section
+    popular = client.get("/api/popular?limit=6").json()
+    assert popular["impression_id"] is not None
+    pop_pick = next(a["article_id"] for a in popular["articles"] if a["article_id"] not in clicked_ids)
+    clicked_ids.append(pop_pick)
+    r2 = client.post("/api/events", json={
+        "event_id": str(uuid4()), "impression_id": popular["impression_id"],
+        "article_id": pop_pick, "event_type": "click",
+    })
+    assert r2.status_code == 200 and r2.json()["history_length"] == 2
+
+    # 3rd click from Discover search/browse
+    browse = client.get("/api/articles", params={"page_size": 10}).json()
+    assert browse["impression_id"] is not None
+    browse_pick = next(a["article_id"] for a in browse["articles"] if a["article_id"] not in clicked_ids)
+    clicked_ids.append(browse_pick)
+    r3 = client.post("/api/events", json={
+        "event_id": str(uuid4()), "impression_id": browse["impression_id"],
+        "article_id": browse_pick, "event_type": "click",
+    })
+    assert r3.status_code == 200 and r3.json()["history_length"] == 3
+
+    # 4th click from Discover category page
+    cat_name = browse["articles"][0]["category"]
+    cat_page = client.get("/api/articles", params={"category": cat_name, "page_size": 15}).json()
+    assert cat_page["impression_id"] is not None
+    cat_pick = next(a["article_id"] for a in cat_page["articles"] if a["article_id"] not in clicked_ids)
+    clicked_ids.append(cat_pick)
+    r4 = client.post("/api/events", json={
+        "event_id": str(uuid4()), "impression_id": cat_page["impression_id"],
+        "article_id": cat_pick, "event_type": "click",
+    })
+    assert r4.status_code == 200 and r4.json()["history_length"] == 4
+
+    # 5th click from ArticlePage related articles
+    detail = client.get(f"/api/articles/{clicked_ids[0]}").json()
+    assert detail["impression_id"] is not None
+    rel_pick = next(a["article_id"] for a in detail["related_articles"] if a["article_id"] not in clicked_ids)
+    clicked_ids.append(rel_pick)
+    r5 = client.post("/api/events", json={
+        "event_id": str(uuid4()), "impression_id": detail["impression_id"],
+        "article_id": rel_pick, "event_type": "click",
+    })
+    assert r5.status_code == 200 and r5.json()["history_length"] == 5
+
+    # Impression validation remains enforced
+    assert client.post("/api/events", json={
+        "event_id": str(uuid4()), "impression_id": detail["impression_id"],
+        "article_id": "N999999999", "event_type": "click",
+    }).status_code == 403
+
+    # track_impression=false omits impression creation
+    hidden = client.get("/api/articles", params={"page_size": 1, "track_impression": False}).json()
+    assert hidden["impression_id"] is None
+
+    # History preserves all 5 distinct clicks in order
+    hist = client.get("/api/history").json()
+    assert hist["count"] == 5
+    assert [a["article_id"] for a in hist["articles"]] == clicked_ids
+
+    # Subsequent personalized feed consumes history and excludes all 5 clicked articles
+    feed2 = client.get("/api/feed?limit=20").json()
+    feed2_ids = [a["article_id"] for a in feed2["articles"]]
+    assert len(feed2_ids) == 20
+    assert all(cid not in feed2_ids for cid in clicked_ids)
+    assert all("saved clicks" in a["explanation"] for a in feed2["articles"])
+    assert feed2_ids != [a["article_id"] for a in feed1["articles"]]
