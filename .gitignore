@@ -60,3 +60,5 @@ reports/production/*
 *.parquet
 *.pt
 *.pth
+.neon
+node_modules/

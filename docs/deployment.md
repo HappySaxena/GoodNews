@@ -1,5 +1,11 @@
 # Deployment preparation
 
+## Neon project link
+
+The repository is linked locally to Neon project `jolly-truth-66243336` in organization `org-nameless-moon-34343199` using the official `neon init` command for Codex. `neon.ts`, root package manifests and project Codex skills are versioned. The generated `.env.local` and `.neon` files are ignored; they contain local credentials and branch selection. Codex MCP configuration was installed in the user profile. Restart Codex to load it.
+
+**Linking is configuration only.** The deployed synthetic backend still uses SQLite for anonymous sessions, and Render still has the ephemeral storage limitation described below. Switching the backend to Neon Postgres requires a session-store implementation, a secret `DATABASE_URL` configured on Render, migration and public verification. Do not commit the connection string or add it to frontend build variables.
+
 ## Public synthetic demo (verified 2026-12-29)
 
 The live site is [goodnews-synthetic-demo.onrender.com](https://goodnews-synthetic-demo.onrender.com). Its public [readiness endpoint](https://goodnews-synthetic-demo.onrender.com/health/ready) returned HTTP 200 with 30 fictional articles and synthetic model/index version labels. A fresh public API run passed page loading, initial 20-article feed, onboarding, click feedback, changed recommendations, session isolation, analytics and reset. A headless Chrome run passed click and history across refresh, changed feed, Insights and 390px mobile layout without horizontal overflow or browser errors. These checks were performed on 2026-12-29; they do not prove long-term uptime or 30-day data retention. The free web service costs $0 within Render's free limits, spins down after 15 minutes without requests, and can take about a minute to restart. Its SQLite file is ephemeral, so preferences and history can reset after spin down, restart or redeploy.
